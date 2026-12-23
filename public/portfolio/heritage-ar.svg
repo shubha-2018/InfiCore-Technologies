@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img">
+
+  <defs>
+    <linearGradient id="bg7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c0b47"/>
+      <stop offset="1" stop-color="#16113d"/>
+    </linearGradient>
+    <linearGradient id="ac7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".75"/>
+    </linearGradient>
+    <radialGradient id="gl7" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f472b6" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#f472b6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots7" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#ffffff" opacity=".12"/>
+    </pattern>
+  </defs>
+<rect width="800" height="480" fill="url(#bg7)"/>
+<rect width="800" height="480" fill="url(#dots7)"/>
+<circle cx="656" cy="72" r="230" fill="url(#gl7)"/>
+<circle cx="96" cy="456" r="190" fill="url(#gl7)" opacity=".7"/>
+
+  <g opacity=".65">
+    <circle cx="400" cy="230" r="170" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="8 12"/>
+    <circle cx="400" cy="230" r="220" fill="none" stroke="#f472b6" stroke-width="1.5" opacity=".5"/>
+  </g>
+  
+<g transform="translate(300 46)">
+  <rect width="200" height="400" rx="32" fill="#0b1124" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
+  <rect x="8" y="8" width="184" height="384" rx="26" fill="#0e1630"/>
+  <rect x="76" y="16" width="48" height="8" rx="4" fill="#0b1124"/>
+  
+    <g transform="translate(20 54)">
+      <rect width="160" height="238" rx="14" fill="#0a1230" stroke="#a78bfa" stroke-opacity=".4"/>
+      <rect x="1" y="120" width="158" height="117" rx="13" fill="#1e1640"/>
+      <path d="M80 46 L128 92 H32 Z" fill="#f472b6" fill-opacity=".85"/>
+      <rect x="52" y="92" width="56" height="74" fill="#a78bfa" fill-opacity=".8"/>
+      <rect x="70" y="118" width="20" height="48" fill="#0a1230"/>
+      <circle cx="80" cy="38" r="10" fill="#fbbf24"/>
+      <rect x="44" y="166" width="72" height="7" rx="3.5" fill="#ffffff" opacity=".3"/>
+      <g transform="translate(18 16)">
+        <rect width="60" height="22" rx="11" fill="#0a1230" fill-opacity=".75" stroke="#f472b6" stroke-opacity=".5"/>
+        <circle cx="14" cy="11" r="4" fill="#f472b6"/>
+        <rect x="24" y="8" width="26" height="6" rx="3" fill="#ffffff" opacity=".35"/>
+      </g>
+    </g>
+    <rect x="34" y="320" width="132" height="46" rx="12" fill="#ffffff" fill-opacity=".06"/>
+    <rect x="48" y="334" width="76" height="8" rx="4" fill="#ffffff" opacity=".3"/>
+    <rect x="48" y="348" width="52" height="6" rx="3" fill="#ffffff" opacity=".15"/>
+  
+</g>
+  <g transform="translate(88 150)">
+    <rect width="150" height="92" rx="14" fill="#0b1124" stroke="#ffffff" stroke-opacity=".16"/>
+    <rect x="16" y="16" width="70" height="8" rx="4" fill="#ffffff" opacity=".3"/>
+    <rect x="16" y="34" width="118" height="8" rx="4" fill="#ffffff" opacity=".1"/>
+    <rect x="16" y="34" width="86" height="8" rx="4" fill="#f472b6" opacity=".85"/>
+    <text x="16" y="72" font-family="Inter,Segoe UI,sans-serif" font-size="12" fill="#22d3ee">AR Tour · 12 stops</text>
+  </g>
+  <g transform="translate(562 246)">
+    <rect width="160" height="100" rx="14" fill="#0b1124" stroke="#ffffff" stroke-opacity=".16"/>
+    <circle cx="40" cy="50" r="24" fill="#f472b6" fill-opacity=".18"/>
+    <path d="M32 50l6 6 12-14" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="76" y="36" width="66" height="9" rx="4.5" fill="#ffffff" opacity=".3"/>
+    <rect x="76" y="53" width="44" height="7" rx="3.5" fill="#ffffff" opacity=".15"/>
+  </g>
+
+</svg>

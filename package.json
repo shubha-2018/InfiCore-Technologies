@@ -1,0 +1,19 @@
+{
+  "name": "inficore-technologies",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InfiCore Technologies — Next.js + Node.js + PostgreSQL company website",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "db:setup": "node scripts/db-setup.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "next": "^15.1.0",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
