@@ -706,7 +706,7 @@ export default function HomeClient({ projects }) {
     let particles = [];
     let rafId = null;
     const pointer = { x: -9999, y: -9999 };
-    const COLORS = ["#f472b6", "#a78bfa", "#22d3ee"];
+    const COLORS = ["#4f46e5", "#6366f1", "#2563eb"];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -762,7 +762,7 @@ export default function HomeClient({ projects }) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = "#8b7cf6";
+            ctx.strokeStyle = "#6366f1";
             ctx.globalAlpha = (1 - dist / linkDist) * 0.28;
             ctx.lineWidth = 0.8;
             ctx.stroke();
@@ -1728,7 +1728,7 @@ export default function HomeClient({ projects }) {
                 id="formStatus"
                 role="status"
                 aria-live="polite"
-                style={status.type === "error" ? { color: "#f87171" } : undefined}
+                style={status.type === "error" ? { color: "#dc2626" } : undefined}
               >
                 {status.text}
               </p>
@@ -1790,7 +1790,7 @@ export default function HomeClient({ projects }) {
               className="newsletter-msg"
               id="newsletterMsg"
               aria-live="polite"
-              style={newsMsg.type === "error" ? { color: "#f87171" } : undefined}
+              style={newsMsg.type === "error" ? { color: "#dc2626" } : undefined}
             >
               {newsMsg.text}
             </p>
