@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ---------- Admin authentication (email + mobile + OTP) ----------
+-- ---------- Admin authentication (developer-only, email/mobile + OTP) ----------
 
 CREATE TABLE IF NOT EXISTS admin_users (
   id SERIAL PRIMARY KEY,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
 CREATE TABLE IF NOT EXISTS admin_otps (
   id SERIAL PRIMARY KEY,
   request_id TEXT UNIQUE NOT NULL,
-  purpose TEXT NOT NULL CHECK (purpose IN ('register', 'login')),
+  purpose TEXT NOT NULL CHECK (purpose IN ('login')),
   admin_id INTEGER REFERENCES admin_users(id) ON DELETE CASCADE,
   name TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL,

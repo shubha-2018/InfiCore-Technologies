@@ -62,8 +62,6 @@ function toCsv(rows) {
   return "\uFEFF" + lines.join("\r\n");
 }
 
-const EMPTY_REG_FORM = { name: "", email: "", mobile: "" };
-
 export default function AdminInbox() {
   /* ---------- Session / dashboard state ---------- */
   const [sessionState, setSessionState] = useState("checking"); // checking | guest | authed
@@ -73,12 +71,10 @@ export default function AdminInbox() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
 
-  /* ---------- Auth state ---------- */
-  const [mode, setMode] = useState("login"); // login | register
+  /* ---------- Developer login state ---------- */
   const [step, setStep] = useState("form"); // form | otp
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState("");
-  const [regForm, setRegForm] = useState(EMPTY_REG_FORM);
   const [identifier, setIdentifier] = useState("");
   const [otp, setOtp] = useState("");
   const [pending, setPending] = useState(null); // { requestId, purpose, sentTo, devOtp }
@@ -137,37 +133,21 @@ export default function AdminInbox() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const switchMode = (next) => {
-    setMode(next);
-    setStep("form");
-    setAuthError("");
-    setOtp("");
-    setPending(null);
-    setCooldown(0);
-  };
-
   const requestOtp = async () => {
     if (authBusy) return;
     setAuthError("");
 
-    if (mode === "register") {
-      if (!regForm.email.trim() || !regForm.mobile.trim()) {
-        setAuthError("Enter your email and mobile number.");
-        return;
-      }
-    } else if (!identifier.trim()) {
-      setAuthError("Enter your registered email or mobile number.");
+    if (!identifier.trim()) {
+      setAuthError("Enter the developer email or mobile number.");
       return;
     }
 
     setAuthBusy(true);
     try {
-      const endpoint = mode === "register" ? "/api/admin/register" : "/api/admin/login";
-      const body = mode === "register" ? regForm : { identifier };
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ identifier }),
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -223,7 +203,6 @@ export default function AdminInbox() {
       setOtp("");
       setCooldown(0);
       setIdentifier("");
-      setRegForm(EMPTY_REG_FORM);
       setAuthError("");
       await loadEnquiries();
     } catch {
@@ -242,7 +221,6 @@ export default function AdminInbox() {
     setAdmin(null);
     setData(null);
     setSessionState("guest");
-    setMode("login");
     setStep("form");
     setPending(null);
     setOtp("");
@@ -296,7 +274,7 @@ export default function AdminInbox() {
           </span>
         </a>
         <div className="admin-topbar-actions">
-          <span className="admin-pill">Backend · Admin</span>
+          <span className="admin-pill">Developer · Admin</span>
           {authed ? (
             <>
               <span className="admin-user" title={`${admin.email} · ${admin.mobile}`}>
@@ -325,111 +303,35 @@ export default function AdminInbox() {
         ) : !authed ? (
           <>
             <div className="admin-hero">
-              <span className="eyebrow">Admin access</span>
-              <h1>{mode === "register" ? "Create admin account" : "Admin login"}</h1>
+              <span className="eyebrow">Developer access only</span>
+              <h1>Developer admin login</h1>
               <p>
-                {mode === "register"
-                  ? "Register with your email and mobile number. We’ll send a 6-digit OTP to verify both and open your admin dashboard."
-                  : "Login with your registered email or mobile number. We’ll send a 6-digit OTP to verify it’s you."}
+                This area is restricted to the site developer. Login with the developer email or
+                mobile number configured on the server to receive a one-time password. Public
+                registration is disabled.
               </p>
             </div>
 
             <div className="admin-auth-card">
-              <div className="admin-tabs" role="tablist" aria-label="Admin authentication">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "login"}
-                  className={`admin-tab${mode === "login" ? " active" : ""}`}
-                  onClick={() => switchMode("login")}
-                >
-                  Login
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "register"}
-                  className={`admin-tab${mode === "register" ? " active" : ""}`}
-                  onClick={() => switchMode("register")}
-                >
-                  Register
-                </button>
-              </div>
-
               {step === "form" ? (
                 <form className="admin-form" onSubmit={handleRequestSubmit} noValidate>
-                  {mode === "register" ? (
-                    <>
-                      <div className="admin-field">
-                        <label htmlFor="admin-name">Full name (optional)</label>
-                        <input
-                          id="admin-name"
-                          type="text"
-                          autoComplete="name"
-                          placeholder="e.g. Nilesh Sharma"
-                          value={regForm.name}
-                          onChange={(e) =>
-                            setRegForm((f) => ({ ...f, name: e.target.value }))
-                          }
-                          disabled={authBusy}
-                        />
-                      </div>
-                      <div className="admin-field-row">
-                        <div className="admin-field">
-                          <label htmlFor="admin-email">Email address</label>
-                          <input
-                            id="admin-email"
-                            type="email"
-                            autoComplete="email"
-                            placeholder="you@company.com"
-                            value={regForm.email}
-                            onChange={(e) =>
-                              setRegForm((f) => ({ ...f, email: e.target.value }))
-                            }
-                            disabled={authBusy}
-                            required
-                          />
-                        </div>
-                        <div className="admin-field">
-                          <label htmlFor="admin-mobile">Mobile number</label>
-                          <input
-                            id="admin-mobile"
-                            type="tel"
-                            autoComplete="tel"
-                            inputMode="tel"
-                            placeholder="+91 98765 43210"
-                            value={regForm.mobile}
-                            onChange={(e) =>
-                              setRegForm((f) => ({ ...f, mobile: e.target.value }))
-                            }
-                            disabled={authBusy}
-                            required
-                          />
-                        </div>
-                      </div>
-                      <p className="admin-hint">
-                        A 6-digit OTP will be sent to this email and mobile number for verification.
-                      </p>
-                    </>
-                  ) : (
-                    <div className="admin-field">
-                      <label htmlFor="admin-identifier">Email or mobile number</label>
-                      <input
-                        id="admin-identifier"
-                        type="text"
-                        autoComplete="username"
-                        placeholder="you@company.com or +91 98765 43210"
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                        disabled={authBusy}
-                        required
-                      />
-                      <p className="admin-hint">
-                        Use the email or mobile number you registered with. We’ll send a 6-digit OTP to
-                        your registered email and mobile.
-                      </p>
-                    </div>
-                  )}
+                  <div className="admin-field">
+                    <label htmlFor="admin-identifier">Developer email or mobile number</label>
+                    <input
+                      id="admin-identifier"
+                      type="text"
+                      autoComplete="username"
+                      placeholder="Developer email or mobile number"
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      disabled={authBusy}
+                      required
+                    />
+                    <p className="admin-hint">
+                      Only the developer account configured on the server can login here. New admin
+                      accounts cannot be registered from the website.
+                    </p>
+                  </div>
 
                   {authError ? (
                     <p className="admin-alert admin-alert-error" role="alert">
@@ -459,8 +361,8 @@ export default function AdminInbox() {
                       <h2>Verify OTP</h2>
                       <p>
                         Enter the 6-digit OTP sent to{" "}
-                        <strong>{pending?.sentTo?.email || "your email"}</strong> and{" "}
-                        <strong>{pending?.sentTo?.mobile || "your mobile"}</strong>.
+                        <strong>{pending?.sentTo?.email || "developer email"}</strong> and{" "}
+                        <strong>{pending?.sentTo?.mobile || "developer mobile"}</strong>.
                       </p>
                     </div>
                   </div>
@@ -468,7 +370,7 @@ export default function AdminInbox() {
                   {pending?.devOtp ? (
                     <div className="admin-otp-demo">
                       <div>
-                        <span>Demo mode · Your OTP</span>
+                        <span>Demo mode · Developer OTP</span>
                         <strong>{pending.devOtp}</strong>
                       </div>
                       <button
@@ -511,11 +413,7 @@ export default function AdminInbox() {
                     className="admin-btn admin-btn-primary admin-btn-wide"
                     disabled={authBusy}
                   >
-                    {authBusy
-                      ? "Verifying…"
-                      : pending?.purpose === "register"
-                        ? "Verify & Create Account"
-                        : "Verify & Login"}
+                    {authBusy ? "Verifying…" : "Verify & Login"}
                   </button>
 
                   <div className="admin-otp-actions">

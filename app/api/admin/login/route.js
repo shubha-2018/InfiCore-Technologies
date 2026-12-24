@@ -5,6 +5,8 @@ import {
   isValidMobile,
   normalizeEmail,
   canonicalMobile,
+  developerAdminConfig,
+  ensureDeveloperAdmin,
   issueOtp,
   maskEmail,
   maskMobile,
@@ -17,11 +19,22 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request) {
   try {
+    const config = developerAdminConfig();
+    if (!config) {
+      return NextResponse.json(
+        {
+          error:
+            "Admin login is not configured. Set ADMIN_EMAIL and ADMIN_MOBILE on the server and restart.",
+        },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const rawIdentifier = String(body.identifier || "").trim();
     if (!rawIdentifier) {
       return NextResponse.json(
-        { error: "Enter your registered email or mobile number." },
+        { error: "Enter the developer email or mobile number." },
         { status: 400 }
       );
     }
@@ -40,6 +53,9 @@ export async function POST(request) {
       );
     }
 
+    // Only the single developer account from env (ADMIN_EMAIL / ADMIN_MOBILE) exists.
+    // There is no public admin registration.
+    await ensureDeveloperAdmin();
     const db = await getDb();
     const { rows } = isEmail
       ? await db.query(
@@ -54,8 +70,8 @@ export async function POST(request) {
     const user = rows[0];
     if (!user) {
       return NextResponse.json(
-        { error: "No admin account found for this email or mobile number. Please register first." },
-        { status: 404 }
+        { error: "Invalid developer email or mobile number." },
+        { status: 401 }
       );
     }
 
@@ -73,7 +89,7 @@ export async function POST(request) {
       purpose: "login",
       sentTo: { email: maskEmail(user.email), mobile: maskMobile(user.mobile) },
       expiresInSeconds: OTP_TTL_SECONDS,
-      message: "We sent a 6-digit OTP to your registered email and mobile number.",
+      message: "We sent a 6-digit OTP to the developer email and mobile number.",
     };
     if (otpDemoMode()) payload.devOtp = otp;
 

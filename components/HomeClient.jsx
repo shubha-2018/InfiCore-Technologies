@@ -391,14 +391,6 @@ const TYPE_PHRASES = ["mobile & web", "startups & enterprises", "government & ci
 
 const SEARCH_ITEMS = [
   {
-    title: "Admin Login / Admin Dashboard",
-    description: "Register with email + mobile, verify OTP and manage contact enquiries.",
-    href: "/admin",
-    tag: "Admin",
-    keywords:
-      "admin administrator login register signin sign in dashboard backend otp panel manage enquiries contact inbox",
-  },
-  {
     title: "Services",
     description: "Mobile app, web, game, AR/VR and enterprise development.",
     href: "#services",
@@ -866,7 +858,6 @@ export default function HomeClient({ projects }) {
         if (keywords.includes(term)) score += 1;
         score += 1;
       }
-      if (item.href === "/admin" && q.includes("admin")) score += 12;
       return { item, score };
     })
       .filter((entry) => entry.score >= 0)
@@ -896,24 +887,15 @@ export default function HomeClient({ projects }) {
     setSearchOpen(false);
     setSearchQuery("");
     setNavOpen(false);
-    if (item.href === "/admin") {
-      window.location.href = "/admin";
-      return;
-    }
     const target = document.getElementById(item.href.replace("#", ""));
     if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
   };
 
   const handleSiteSearch = (e) => {
     e.preventDefault();
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     if (!q) {
       setSearchOpen(false);
-      return;
-    }
-    // Typing "admin" (or any query containing "admin") opens the admin login / dashboard.
-    if (q.includes("admin")) {
-      openSearchResult(SEARCH_ITEMS[0]);
       return;
     }
     const first = searchResults[0];
@@ -1031,7 +1013,7 @@ export default function HomeClient({ projects }) {
                   setSearchOpen(true);
                 }}
                 onFocus={() => setSearchOpen(true)}
-                placeholder="Search… (admin)"
+                placeholder="Search InfiCore…"
                 aria-label="Search website"
                 autoComplete="off"
                 enterKeyHint="search"
@@ -1065,20 +1047,12 @@ export default function HomeClient({ projects }) {
                     ))
                   ) : (
                     <p className="search-empty">
-                      No matches. Try “admin”, “services” or “contact”.
+                      No matches. Try “services”, “portfolio” or “contact”.
                     </p>
                   )}
                 </div>
               ) : null}
             </form>
-            <a href="/admin" className="nav-admin" onClick={() => setNavOpen(false)}>
-              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                <circle cx="12" cy="15.5" r="1.4" fill="currentColor" />
-              </svg>
-              Admin Login
-            </a>
             <a href="#contact" className="nav-cta" onClick={() => setNavOpen(false)}>Get a Quote</a>
           </nav>
 
@@ -1807,17 +1781,7 @@ export default function HomeClient({ projects }) {
         </div>
         <div className="container footer-bottom">
           <span>© {year} InfiCore Technologies. All rights reserved.</span>
-          <span className="footer-bottom-right">
-            <span>Built with care for the public good.</span>
-            <a href="/admin" className="footer-admin-link" aria-label="Admin login">
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                <circle cx="12" cy="15.5" r="1.4" fill="currentColor" />
-              </svg>
-              Admin Login
-            </a>
-          </span>
+          <span>Built with care for the public good.</span>
         </div>
       </footer>
 

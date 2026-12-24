@@ -565,19 +565,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 22px 0; border-top: 1px solid var(--border);
   font-size: 0.8rem; color: var(--muted);
 }
-.footer-bottom-right { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
-.footer-admin-link {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface);
-  color: var(--muted); font-size: 0.78rem; font-weight: 600;
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
-}
-.footer-admin-link:hover {
-  color: var(--pink-light); border-color: rgba(244, 114, 182, 0.5);
-  background: rgba(219, 39, 119, 0.1); transform: translateY(-1px);
-}
-
 /* ---------- Back to top ---------- */
 .back-to-top {
   position: fixed; right: 24px; bottom: 24px; z-index: 90;
@@ -1328,7 +1315,7 @@ main,
 }
 
 /* ============================================================
-   Admin inbox (/admin) — OTP login/register + contact enquiries
+   Admin inbox (/admin) — developer OTP login + contact enquiries
    ============================================================ */
 .admin-page {
   min-height: 100vh;
@@ -1486,32 +1473,6 @@ main,
   border: 1px solid var(--border);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
   box-shadow: var(--shadow);
-}
-.admin-tabs {
-  display: inline-flex;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(7, 10, 20, 0.6);
-  border: 1px solid var(--border);
-  margin-bottom: 24px;
-}
-.admin-tab {
-  padding: 9px 26px;
-  border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
-}
-.admin-tab:hover { color: var(--text); }
-.admin-tab.active {
-  color: #fff;
-  background: linear-gradient(120deg, var(--pink), var(--violet));
-  box-shadow: 0 10px 24px -12px rgba(219, 39, 119, 0.95);
 }
 .admin-form { display: grid; gap: 16px; }
 .admin-field { display: grid; gap: 7px; min-width: 0; }
@@ -1805,35 +1766,11 @@ main,
   .admin-toolbar-actions .admin-btn { flex: 1; }
   .admin-btn-wide { width: 100%; }
   .admin-otp-head { flex-direction: column; }
-  .admin-tabs { display: flex; }
-  .admin-tab { flex: 1; }
 }
 
 /* ============================================================
-   Header admin link + site search box
+   Site search box (header + mobile menu)
    ============================================================ */
-.nav a.nav-admin {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 15px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.84rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
-}
-.nav a.nav-admin::after { display: none !important; }
-.nav a.nav-admin:hover {
-  color: var(--pink-light);
-  border-color: rgba(244, 114, 182, 0.55);
-  background: rgba(219, 39, 119, 0.1);
-  transform: translateY(-1px);
-}
-
 .site-search {
   position: relative;
   display: flex;
@@ -1954,7 +1891,6 @@ main,
 @media (max-width: 1220px) {
   .nav { gap: 14px; }
   .nav a { font-size: 0.88rem; }
-  .nav a.nav-admin { padding: 8px 12px; font-size: 0.8rem; }
   .nav a.nav-cta { padding: 9px 16px; }
   .site-search { width: 166px; }
 }
@@ -1986,7 +1922,6 @@ main,
   .nav a.active, .nav a:hover { background: var(--surface); }
   .nav a:not(.nav-cta)::after { display: none; }
   .nav a.nav-cta { margin-top: 8px; text-align: center; }
-  .nav a.nav-admin { justify-content: center; margin-top: 4px; padding: 11px 14px; font-size: 0.92rem; }
   .site-search { width: 100%; margin-top: 6px; padding: 7px 8px 7px 14px; }
   .site-search input { font-size: 0.92rem; }
   .search-results { width: 100%; max-width: none; }

@@ -91,39 +91,25 @@ export async function POST(request) {
       );
     }
 
-    let admin;
-    if (record.purpose === "register") {
-      const existing = await db.query(
-        `SELECT id FROM admin_users WHERE email = $1 OR mobile = $2 LIMIT 1`,
-        [record.email, record.mobile]
+    if (record.purpose !== "login" || !record.admin_id) {
+      return NextResponse.json(
+        { error: "Invalid OTP request. Please request a new OTP." },
+        { status: 400 }
       );
-      if (existing.rows.length) {
-        return NextResponse.json(
-          { error: "An admin with this email or mobile already exists. Please login." },
-          { status: 409 }
-        );
-      }
-      const inserted = await db.query(
-        `INSERT INTO admin_users (name, email, mobile, last_login_at)
-         VALUES ($1, $2, $3, NOW())
-         RETURNING id, name, email, mobile, created_at, last_login_at`,
-        [record.name || "Admin", record.email, record.mobile]
+    }
+
+    const updated = await db.query(
+      `UPDATE admin_users SET last_login_at = NOW()
+       WHERE id = $1
+       RETURNING id, name, email, mobile, created_at, last_login_at`,
+      [record.admin_id]
+    );
+    const admin = updated.rows[0];
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Admin account not found. Please contact the site developer." },
+        { status: 404 }
       );
-      admin = inserted.rows[0];
-    } else {
-      const updated = await db.query(
-        `UPDATE admin_users SET last_login_at = NOW()
-         WHERE id = $1
-         RETURNING id, name, email, mobile, created_at, last_login_at`,
-        [record.admin_id]
-      );
-      admin = updated.rows[0];
-      if (!admin) {
-        return NextResponse.json(
-          { error: "Admin account not found. Please register again." },
-          { status: 404 }
-        );
-      }
     }
 
     const { token } = await createSession(admin.id);
@@ -136,12 +122,6 @@ export async function POST(request) {
     setSessionCookie(response, token, request);
     return response;
   } catch (err) {
-    if (err?.code === "23505") {
-      return NextResponse.json(
-        { error: "An admin with this email or mobile already exists. Please login." },
-        { status: 409 }
-      );
-    }
     console.error("POST /api/admin/verify failed:", err);
     return NextResponse.json(
       { error: "Could not verify OTP right now. Please try again." },

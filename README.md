@@ -22,8 +22,8 @@ A full-stack company website for **InfiCore Technologies**, built with **Next.js
 - **Engagement models** — part-time, full-time, hourly hiring
 - **Portfolio loaded from PostgreSQL** with category filtering (All / Government / Web / Mobile / AR/VR & Games) and custom SVG cover images
 - **Contact enquiry form** → name, email, **contact number**, service, budget and details validated and saved to `contact_enquiries` via `POST /api/contact`
-- **Admin dashboard** (`/admin`) → register with email + mobile, verify a 6-digit OTP, then login to a dashboard listing all contact enquiries (with contact number), search, refresh and CSV export
-- **Header Admin Login link + site search box** → the Admin Login link is directly in the header nav (and footer). The search box searches page sections/services/portfolio; typing **admin** (or any query containing "admin") and pressing Enter or clicking the result opens `/admin` (login page, or dashboard if already logged in)
+- **Developer admin dashboard** (`/admin`, not linked publicly) → passwordless developer login with email/mobile + 6-digit OTP. Lists all contact enquiries (with contact number), search, refresh and CSV export. **No public admin registration** — only the single developer account configured in env can login
+- **Site search box** → in the header (and mobile menu), searches page sections/services/portfolio and jumps straight to them. Admin is intentionally not included in public search
 - **Newsletter** → saved to `newsletter_subscribers` via `POST /api/newsletter`
 - **Projects API** → `GET /api/projects`
 - Testimonial slider, scroll-reveal animations, counters, mobile navigation and `prefers-reduced-motion` support
@@ -38,12 +38,11 @@ app/
   api/contact/route.js    POST contact enquiry · GET enquiries (admin session required)
   api/newsletter/route.js POST newsletter subscription
   api/projects/route.js   GET portfolio projects
-  api/admin/register      POST request OTP for admin registration
-  api/admin/login         POST request OTP for admin login
+  api/admin/login         POST request OTP for the developer admin login
   api/admin/verify        POST verify OTP, create session cookie
   api/admin/me            GET current logged-in admin
   api/admin/logout        POST end admin session
-  admin/page.js           Admin auth + dashboard page
+  admin/page.js           Developer login + dashboard page (hidden, direct URL only)
 components/
   HomeClient.jsx          Interactive React UI & animations
   AdminInbox.jsx          Admin auth + enquiries dashboard UI
@@ -96,19 +95,18 @@ Every website contact form submission goes through:
 
 ## Check contact details in the backend (step by step)
 
-The website header and footer both have an **Admin Login** link that opens `/admin` (you can also open **http://localhost:8080/admin** directly).
-
-You can also use the **site search box in the header**: type `admin` and press **Enter** (or click the **Admin Login / Admin Dashboard** result) to open the admin login page. Other searches jump to sections such as Services, Portfolio or Contact. Search is also available inside the mobile menu on smaller screens.
+The admin area is **developer-only** and is intentionally not linked from the public website or site search. Open **http://localhost:8080/admin** directly if you are the developer.
 
 Below, the admin dashboard lists every enquiry newest-first (name, email, contact number, service, budget, message, time in IST) with search, refresh and CSV export.
 
-### Admin authentication
+### Developer admin authentication
 
-- **Admin tables:** `admin_users` (name, email, mobile, timestamps), `admin_otps` (hashed OTPs with expiry + attempt counter) and `admin_sessions` (hashed session tokens). Passwords are not stored; login is OTP-based.
+- **No public registration:** there is no register page or register API. The only admin account is the developer account configured with `ADMIN_EMAIL`, `ADMIN_MOBILE` (and optional `ADMIN_NAME`) in `.env.local` / environment variables. Update these to your real email and mobile before using `/admin`; changing them and restarting replaces the admin account (old admin sessions/OTPs are removed via cascade).
+- **Login:** enter the developer email or mobile number at `/admin` → a 6-digit OTP is issued → verify it to open the dashboard. Any other email/mobile is rejected.
+- **Admin tables:** `admin_users` (single developer account), `admin_otps` (hashed OTPs with expiry + attempt counter) and `admin_sessions` (hashed session tokens). Passwords are not stored; login is OTP-based.
 - **Session:** after OTP verification the server sets an `HttpOnly`, `SameSite=Lax` cookie (`inficore_admin_session`, 7 days). `GET /api/contact` returns `401` without a valid session.
 - **OTP:** 6 digits, valid for 5 minutes, single use, max 5 wrong attempts, resent OTPs invalidate the previous one.
-- **Demo OTP:** for local development `OTP_DEMO_MODE=true` in `.env.local` makes the API return the OTP so `/admin` can display it on screen (with an **Autofill** button) and log it to the server console. For production, connect an SMS/email gateway to deliver the OTP, set `OTP_DEMO_MODE=false`, and use a long random `ADMIN_KEY`.
-- **Registration allowlist (recommended for production):** set `ADMIN_ALLOWED_EMAILS` and/or `ADMIN_ALLOWED_MOBILES` in the environment so only those contacts can register as admin. When both are empty, registration is open to anyone who verifies an OTP — fine for local demos, not for a public production site.
+- **Demo OTP:** for local development `OTP_DEMO_MODE=true` in `.env.local` makes the API return the OTP so `/admin` can display it on screen (with an **Autofill** button); the OTP is also logged in the server console. For production, connect an SMS/email gateway to deliver the OTP to the developer, set `OTP_DEMO_MODE=false`, and use a long random `ADMIN_KEY`.
 
 With an external PostgreSQL server you can also query directly:
 
