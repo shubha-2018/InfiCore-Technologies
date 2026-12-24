@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import CursorFX from "./CursorFX";
+import ScrollLaptop from "./ScrollLaptop";
 
 const SERVICE_TABS = [
   {
@@ -433,6 +434,13 @@ const SEARCH_ITEMS = [
     href: "#tech",
     tag: "Section",
     keywords: "technologies tech stack react next.js node.js postgresql flutter aws",
+  },
+  {
+    title: "Built by Developers",
+    description: "Scroll-driven laptop that opens and types our engineering stack.",
+    href: "#build-studio",
+    tag: "Section",
+    keywords: "laptop typing code animation scroll developer build studio stack",
   },
   {
     title: "Engagement Models",
@@ -1134,15 +1142,7 @@ export default function HomeClient({ projects }) {
               <div className="orb orb-1"></div>
               <div className="orb orb-2"></div>
 
-              <div className="code-card float-slow">
-                <div className="code-dots"><i></i><i></i><i></i></div>
-                <pre><code><span className="c-kw">const</span> product = <span className="c-fn">launch</span>({`{`}
-  channels: [<span className="c-str">&quot;web&quot;</span>, <span className="c-str">&quot;iOS&quot;</span>, <span className="c-str">&quot;Android&quot;</span>],
-  stack: [<span className="c-str">&quot;Flutter&quot;</span>, <span className="c-str">&quot;Node.js&quot;</span>, <span className="c-str">&quot;AWS&quot;</span>],
-  users: <span className="c-num">2_500_000</span>,
-  uptime: <span className="c-num">99.98</span>%
-{`}`});</code></pre>
-              </div>
+              <ScrollLaptop mode="hero" />
 
               <div className="metric-card float-fast">
                 <span className="metric-label">Citizen requests served</span>
@@ -1430,6 +1430,31 @@ export default function HomeClient({ projects }) {
                     ))}
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Scroll-driven laptop build showcase */}
+        <section className="section" id="build-studio">
+          <div className="container">
+            <div className="laptop-showcase-grid">
+              <div className="laptop-showcase-copy reveal">
+                <span className="eyebrow">Built by developers</span>
+                <h2>From first line of code to production</h2>
+                <p>
+                  Keep scrolling — our workstation opens up and writes the stack that powers your product.
+                  Every release is engineered with clean architecture, transparent milestones and production-grade security.
+                </p>
+                <ul className="laptop-showcase-steps">
+                  <li><span>01</span> Discovery, architecture &amp; sprint planning</li>
+                  <li><span>02</span> Web, mobile &amp; cloud engineering in parallel</li>
+                  <li><span>03</span> QA, security review &amp; seamless deployment</li>
+                </ul>
+                <a className="btn btn-primary" href="#contact">Start a project</a>
+              </div>
+              <div className="reveal">
+                <ScrollLaptop mode="section" />
               </div>
             </div>
           </div>

@@ -2171,3 +2171,287 @@ main,
   .pricing-card::before,
   .project-card::before { transition: none; }
 }
+/* ============================================================
+   SCROLL-LINKED AUTO-OPENING LAPTOP (types code as you scroll)
+   ============================================================ */
+.laptop-scene {
+  position: relative;
+  perspective: 1400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+.laptop-aura {
+  position: absolute;
+  width: 78%;
+  height: 62%;
+  top: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(79, 70, 229, 0.28), rgba(37, 99, 235, 0.1) 55%, transparent);
+  filter: blur(38px);
+  opacity: calc(var(--glow, 0) * 0.9);
+  transform: translateY(8px);
+  pointer-events: none;
+}
+.laptop-3d {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+}
+.laptop-lid {
+  position: relative;
+  width: 88%;
+  height: 215px;
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transform-origin: bottom center;
+  transform: rotateX(calc((1 - var(--open, 0)) * -100deg));
+  transition: transform 0.12s linear;
+}
+.laptop-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 13px 13px 4px 4px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.laptop-face-back {
+  transform: rotateX(180deg);
+  background: linear-gradient(145deg, #6366f1, #4f46e5 50%, #312e81);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 18px 40px -18px rgba(49, 46, 129, 0.55);
+}
+.laptop-face-back img { border-radius: 9px; box-shadow: 0 8px 20px -8px rgba(17, 22, 46, 0.7); }
+.laptop-lid-wordmark {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.92);
+}
+.laptop-face-screen {
+  background: #11162e;
+  border: 7px solid #232a4a;
+  border-bottom-width: 9px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 60px rgba(79, 70, 229, 0.18),
+    0 0 calc(var(--glow, 0) * 42px) rgba(79, 70, 229, calc(var(--glow, 0) * 0.32)),
+    0 18px 42px -18px rgba(49, 46, 129, 0.5);
+}
+.laptop-face-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 70% at 50% 35%, rgba(99, 102, 241, 0.16), transparent 70%);
+  opacity: var(--glow, 0);
+  pointer-events: none;
+}
+.laptop-screen-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #1b2140;
+  border-bottom: 1px solid rgba(165, 180, 252, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  color: #a5b4fc;
+}
+.laptop-dots { display: flex; gap: 4px; }
+.laptop-dots i { width: 6px; height: 6px; border-radius: 50%; background: #ff5f57; }
+.laptop-dots i:nth-child(2) { background: #febc2e; }
+.laptop-dots i:nth-child(3) { background: #28c840; }
+.laptop-tab { flex: 1; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.laptop-status { color: #67e8f9; font-weight: 600; }
+.laptop-screen-body {
+  position: relative;
+  flex: 1;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+.laptop-code {
+  margin: 0;
+  font-family: "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  line-height: 1.72;
+  color: #e0e7ff;
+  white-space: pre;
+}
+.laptop-code-line { min-height: 1.72em; }
+.laptop-code .c-kw { color: #a5b4fc; }
+.laptop-code .c-fn { color: #67e8f9; }
+.laptop-code .c-str { color: #6ee7b7; }
+.laptop-code .c-num { color: #fcd34d; }
+.laptop-code .c-comment { color: #8b95bd; font-style: italic; }
+.laptop-code .c-plain { color: #e0e7ff; }
+.laptop-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: #818cf8;
+  box-shadow: 0 0 8px rgba(129, 140, 248, 0.8);
+  animation: blink 0.9s steps(2) infinite;
+}
+.laptop-scanline {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(165, 180, 252, 0.035) 3px 4px);
+  opacity: var(--glow, 0);
+  pointer-events: none;
+}
+.laptop-base {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  margin-top: -1px;
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #dce1f2 0%, #b4bddb 65%, #909ac0 100%);
+}
+.laptop-deck {
+  position: relative;
+  height: 100%;
+  padding: 7px 26px 0;
+}
+.laptop-keyboard { display: grid; gap: 4px; }
+.laptop-key-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.laptop-key-row span {
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(49, 46, 129, 0.22);
+  box-shadow: inset 0 -1px 0 rgba(49, 46, 129, 0.14);
+}
+.laptop-trackpad {
+  width: 24%;
+  height: 11px;
+  margin: 6px auto 0;
+  border-radius: 3px;
+  background: rgba(49, 46, 129, 0.11);
+  border: 1px solid rgba(49, 46, 129, 0.14);
+}
+.laptop-lip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12%;
+  height: 4px;
+  border-radius: 0 0 6px 6px;
+  background: rgba(49, 46, 129, 0.24);
+}
+.laptop-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.laptop-caption-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+  animation: pulse 2s infinite;
+}
+
+/* Hero placement: compact laptop with floating metric + security badge */
+.laptop-hero {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 360px);
+  z-index: 2;
+}
+.laptop-hero .laptop-lid { height: 196px; }
+.laptop-hero .laptop-code { font-size: 0.58rem; line-height: 1.62; }
+.laptop-hero .laptop-screen-body { padding: 9px 11px; }
+.laptop-hero .laptop-base { height: 40px; }
+.laptop-hero .laptop-caption { margin-top: 10px; font-size: 0.62rem; }
+
+/* Dedicated section placement: large showcase laptop */
+.laptop-section {
+  width: min(100%, 640px);
+  margin-inline: auto;
+}
+.laptop-section .laptop-lid { height: 340px; }
+.laptop-section .laptop-face-screen { border-width: 10px; border-bottom-width: 13px; border-radius: 16px 16px 5px 5px; }
+.laptop-section .laptop-screen-bar { padding: 10px 14px; font-size: 0.72rem; }
+.laptop-section .laptop-screen-body { padding: 18px 22px; }
+.laptop-section .laptop-code { font-size: 0.84rem; line-height: 1.8; }
+.laptop-section .laptop-base { height: 66px; }
+.laptop-section .laptop-deck { padding: 10px 40px 0; }
+.laptop-section .laptop-keyboard { gap: 6px; }
+.laptop-section .laptop-key-row { gap: 6px; }
+.laptop-section .laptop-key-row span { height: 7px; }
+.laptop-section .laptop-trackpad { height: 16px; margin-top: 9px; }
+
+/* Build showcase section layout */
+.laptop-showcase-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 48px;
+  align-items: center;
+}
+.laptop-showcase-copy h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.02em; margin-bottom: 16px; }
+.laptop-showcase-copy > p { color: var(--muted); margin-bottom: 24px; }
+.laptop-showcase-steps { display: grid; gap: 14px; margin-bottom: 24px; }
+.laptop-showcase-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+  color: #333c62;
+}
+.laptop-showcase-steps span {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--pink-light);
+  background: rgba(79, 70, 229, 0.1);
+  border: 1px solid rgba(79, 70, 229, 0.18);
+}
+
+@media (max-width: 1024px) {
+  .laptop-showcase-grid { grid-template-columns: 1fr; gap: 36px; }
+  .laptop-section { max-width: 580px; }
+  .laptop-section .laptop-lid { height: 280px; }
+  .laptop-section .laptop-code { font-size: 0.74rem; }
+}
+
+@media (max-width: 760px) {
+  .hero-visual { height: 450px; }
+  .laptop-hero { top: 18px; width: min(94%, 320px); }
+  .laptop-hero .laptop-lid { height: 175px; }
+  .laptop-hero .laptop-code { font-size: 0.52rem; }
+  .laptop-section .laptop-lid { height: 230px; }
+  .laptop-section .laptop-code { font-size: 0.62rem; }
+  .laptop-section .laptop-screen-body { padding: 12px 14px; }
+  .laptop-section .laptop-base { height: 50px; }
+  .laptop-caption { font-size: 0.64rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptop-lid { transform: rotateX(0deg) !important; transition: none; }
+  .laptop-aura { opacity: 0.7; }
+}
