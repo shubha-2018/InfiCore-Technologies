@@ -391,6 +391,14 @@ const TYPE_PHRASES = ["mobile & web", "startups & enterprises", "government & ci
 
 const SEARCH_ITEMS = [
   {
+    title: "Admin Login / Admin Dashboard",
+    description: "Developer login for managing contact enquiries.",
+    href: "/admin",
+    tag: "Admin",
+    keywords:
+      "admin administrator login dashboard developer backend developer login manage enquiries contact inbox",
+  },
+  {
     title: "Services",
     description: "Mobile app, web, game, AR/VR and enterprise development.",
     href: "#services",
@@ -887,6 +895,10 @@ export default function HomeClient({ projects }) {
     setSearchOpen(false);
     setSearchQuery("");
     setNavOpen(false);
+    if (item.href === "/admin") {
+      window.location.href = "/admin";
+      return;
+    }
     const target = document.getElementById(item.href.replace("#", ""));
     if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
   };
@@ -896,6 +908,11 @@ export default function HomeClient({ projects }) {
     const q = searchQuery.trim();
     if (!q) {
       setSearchOpen(false);
+      return;
+    }
+    // Typing "admin" (or any query containing "admin") opens the developer admin page.
+    if (q.toLowerCase().includes("admin")) {
+      openSearchResult(SEARCH_ITEMS[0]);
       return;
     }
     const first = searchResults[0];
@@ -1013,7 +1030,7 @@ export default function HomeClient({ projects }) {
                   setSearchOpen(true);
                 }}
                 onFocus={() => setSearchOpen(true)}
-                placeholder="Search InfiCore…"
+                placeholder="Search InfiCore… (admin)"
                 aria-label="Search website"
                 autoComplete="off"
                 enterKeyHint="search"
@@ -1047,7 +1064,7 @@ export default function HomeClient({ projects }) {
                     ))
                   ) : (
                     <p className="search-empty">
-                      No matches. Try “services”, “portfolio” or “contact”.
+                      No matches. Try “services”, “portfolio”, “contact” or “admin”.
                     </p>
                   )}
                 </div>

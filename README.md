@@ -22,8 +22,8 @@ A full-stack company website for **InfiCore Technologies**, built with **Next.js
 - **Engagement models** — part-time, full-time, hourly hiring
 - **Portfolio loaded from PostgreSQL** with category filtering (All / Government / Web / Mobile / AR/VR & Games) and custom SVG cover images
 - **Contact enquiry form** → name, email, **contact number**, service, budget and details validated and saved to `contact_enquiries` via `POST /api/contact`
-- **Developer admin dashboard** (`/admin`, not linked publicly) → passwordless developer login with email/mobile + 6-digit OTP. Lists all contact enquiries (with contact number), search, refresh and CSV export. **No public admin registration** — only the single developer account configured in env can login
-- **Site search box** → in the header (and mobile menu), searches page sections/services/portfolio and jumps straight to them. Admin is intentionally not included in public search
+- **Developer admin dashboard** (`/admin`) → passwordless developer login with email/mobile + 6-digit OTP. Lists all contact enquiries (with contact number), search, refresh and CSV export. **No public admin registration** — only the single developer account configured in env can login
+- **Site search box** → in the header (and mobile menu), searches page sections/services/portfolio and jumps straight to them. Typing **admin** (or any query containing "admin") shows an **Admin Login / Admin Dashboard** result and pressing Enter (or clicking it) opens `/admin` (login page, or dashboard if already logged in). No Admin link is shown visibly on the website
 - **Newsletter** → saved to `newsletter_subscribers` via `POST /api/newsletter`
 - **Projects API** → `GET /api/projects`
 - Testimonial slider, scroll-reveal animations, counters, mobile navigation and `prefers-reduced-motion` support
@@ -95,7 +95,10 @@ Every website contact form submission goes through:
 
 ## Check contact details in the backend (step by step)
 
-The admin area is **developer-only** and is intentionally not linked from the public website or site search. Open **http://localhost:8080/admin** directly if you are the developer.
+The admin area is **developer-only** and there is no visible Admin link on the public website. Open `/admin` in either of these ways (you can also go directly to **http://localhost:8080/admin**):
+
+- Type `admin` in the **site search box** in the header → click **Admin Login / Admin Dashboard** (or press **Enter**) → `/admin` opens
+- Or enter **http://localhost:8080/admin** directly in the browser address bar
 
 Below, the admin dashboard lists every enquiry newest-first (name, email, contact number, service, budget, message, time in IST) with search, refresh and CSV export.
 
