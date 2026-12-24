@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CursorFX from "./CursorFX";
 
 const SERVICE_TABS = [
@@ -389,6 +389,81 @@ const TESTIMONIALS = [
 
 const TYPE_PHRASES = ["mobile & web", "startups & enterprises", "government & citizens", "AR/VR & games"];
 
+const SEARCH_ITEMS = [
+  {
+    title: "Admin Login / Admin Dashboard",
+    description: "Register with email + mobile, verify OTP and manage contact enquiries.",
+    href: "/admin",
+    tag: "Admin",
+    keywords:
+      "admin administrator login register signin sign in dashboard backend otp panel manage enquiries contact inbox",
+  },
+  {
+    title: "Services",
+    description: "Mobile app, web, game, AR/VR and enterprise development.",
+    href: "#services",
+    tag: "Section",
+    keywords:
+      "services mobile app web development game ar vr enterprise flutter react next node",
+  },
+  {
+    title: "Industry Solutions",
+    description: "Software for healthcare, education, retail, logistics and government.",
+    href: "#solutions",
+    tag: "Section",
+    keywords: "solutions industries healthcare education retail logistics fintech",
+  },
+  {
+    title: "Government & E-Governance",
+    description: "Citizen-first portals with security and audit trails.",
+    href: "#government",
+    tag: "Section",
+    keywords: "government e-governance egovernance public sector citizen portal tender",
+  },
+  {
+    title: "Delivery Process",
+    description: "From discovery to launch and continuous support.",
+    href: "#process",
+    tag: "Section",
+    keywords: "process timeline delivery discovery design develop launch support",
+  },
+  {
+    title: "Technologies",
+    description: "Our stack: React, Next.js, Node.js, PostgreSQL and more.",
+    href: "#tech",
+    tag: "Section",
+    keywords: "technologies tech stack react next.js node.js postgresql flutter aws",
+  },
+  {
+    title: "Engagement Models",
+    description: "Hire our team part-time, full-time or hourly.",
+    href: "#engagement",
+    tag: "Section",
+    keywords: "engagement models pricing hire hourly part time full time dedicated",
+  },
+  {
+    title: "Portfolio",
+    description: "Selected projects delivered for government and enterprise clients.",
+    href: "#portfolio",
+    tag: "Section",
+    keywords: "portfolio projects work case studies government mobile web",
+  },
+  {
+    title: "About InfiCore",
+    description: "Who we are and why teams choose us.",
+    href: "#about",
+    tag: "Section",
+    keywords: "about company team why choose us testimonials reviews",
+  },
+  {
+    title: "Contact Us",
+    description: "Get a free quote — add your contact number and project details.",
+    href: "#contact",
+    tag: "Section",
+    keywords: "contact quote enquiry email phone number message support talk",
+  },
+];
+
 const EMPTY_FORM = { name: "", email: "", phone: "", service: "", budget: "", message: "" };
 
 export default function HomeClient({ projects }) {
@@ -409,6 +484,8 @@ export default function HomeClient({ projects }) {
   const [submitting, setSubmitting] = useState(false);
   const [newsEmail, setNewsEmail] = useState("");
   const [newsMsg, setNewsMsg] = useState({ type: "", text: "" });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [year] = useState(new Date().getFullYear());
 
   const scrollBarRef = useRef(null);
@@ -416,6 +493,7 @@ export default function HomeClient({ projects }) {
   const heroRef = useRef(null);
   const heroGlowRef = useRef(null);
   const timelineRef = useRef(null);
+  const searchWrapRef = useRef(null);
 
   /* ---------- Header scroll state, progress bar, active nav, back-to-top ---------- */
   useEffect(() => {
@@ -772,6 +850,76 @@ export default function HomeClient({ projects }) {
     };
   }, []);
 
+  /* ---------- Site search ---------- */
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const terms = q.split(/\s+/).filter(Boolean);
+    return SEARCH_ITEMS.map((item) => {
+      const title = item.title.toLowerCase();
+      const keywords = item.keywords.toLowerCase();
+      const haystack = `${title} ${item.description.toLowerCase()} ${keywords}`;
+      let score = 0;
+      for (const term of terms) {
+        if (!haystack.includes(term)) return { item, score: -1 };
+        if (title.includes(term)) score += 3;
+        if (keywords.includes(term)) score += 1;
+        score += 1;
+      }
+      if (item.href === "/admin" && q.includes("admin")) score += 12;
+      return { item, score };
+    })
+      .filter((entry) => entry.score >= 0)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.item);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const onPointerDown = (e) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    };
+    const onSearchKey = (e) => {
+      if (e.key === "Escape") setSearchOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onSearchKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onSearchKey);
+    };
+  }, []);
+
+  const openSearchResult = (item) => {
+    if (!item) return;
+    setSearchOpen(false);
+    setSearchQuery("");
+    setNavOpen(false);
+    if (item.href === "/admin") {
+      window.location.href = "/admin";
+      return;
+    }
+    const target = document.getElementById(item.href.replace("#", ""));
+    if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+  };
+
+  const handleSiteSearch = (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) {
+      setSearchOpen(false);
+      return;
+    }
+    // Typing "admin" (or any query containing "admin") opens the admin login / dashboard.
+    if (q.includes("admin")) {
+      openSearchResult(SEARCH_ITEMS[0]);
+      return;
+    }
+    const first = searchResults[0];
+    if (first) openSearchResult(first);
+  };
+
   /* ---------- Form handlers ---------- */
   const onFieldChange = (e) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -870,6 +1018,67 @@ export default function HomeClient({ projects }) {
             <a href="#process" className={activeSection === "process" ? "active" : undefined} onClick={() => setNavOpen(false)}>Process</a>
             <a href="#portfolio" className={activeSection === "portfolio" ? "active" : undefined} onClick={() => setNavOpen(false)}>Portfolio</a>
             <a href="#contact" className={activeSection === "contact" ? "active" : undefined} onClick={() => setNavOpen(false)}>Contact</a>
+            <form className="site-search" role="search" onSubmit={handleSiteSearch} ref={searchWrapRef}>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                onFocus={() => setSearchOpen(true)}
+                placeholder="Search… (admin)"
+                aria-label="Search website"
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              <button type="submit" aria-label="Search">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              {searchOpen && searchQuery.trim() ? (
+                <div className="search-results" role="listbox" aria-label="Search results">
+                  {searchResults.length ? (
+                    searchResults.slice(0, 5).map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        role="option"
+                        aria-selected="false"
+                        className="search-result"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          openSearchResult(item);
+                        }}
+                      >
+                        <span>
+                          <strong>{item.title}</strong>
+                          <small>{item.description}</small>
+                        </span>
+                        <span className="search-tag">{item.tag}</span>
+                      </a>
+                    ))
+                  ) : (
+                    <p className="search-empty">
+                      No matches. Try “admin”, “services” or “contact”.
+                    </p>
+                  )}
+                </div>
+              ) : null}
+            </form>
+            <a href="/admin" className="nav-admin" onClick={() => setNavOpen(false)}>
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="12" cy="15.5" r="1.4" fill="currentColor" />
+              </svg>
+              Admin Login
+            </a>
             <a href="#contact" className="nav-cta" onClick={() => setNavOpen(false)}>Get a Quote</a>
           </nav>
 

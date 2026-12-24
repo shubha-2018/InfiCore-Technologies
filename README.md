@@ -23,6 +23,7 @@ A full-stack company website for **InfiCore Technologies**, built with **Next.js
 - **Portfolio loaded from PostgreSQL** with category filtering (All / Government / Web / Mobile / AR/VR & Games) and custom SVG cover images
 - **Contact enquiry form** → name, email, **contact number**, service, budget and details validated and saved to `contact_enquiries` via `POST /api/contact`
 - **Admin dashboard** (`/admin`) → register with email + mobile, verify a 6-digit OTP, then login to a dashboard listing all contact enquiries (with contact number), search, refresh and CSV export
+- **Header Admin Login link + site search box** → the Admin Login link is directly in the header nav (and footer). The search box searches page sections/services/portfolio; typing **admin** (or any query containing "admin") and pressing Enter or clicking the result opens `/admin` (login page, or dashboard if already logged in)
 - **Newsletter** → saved to `newsletter_subscribers` via `POST /api/newsletter`
 - **Projects API** → `GET /api/projects`
 - Testimonial slider, scroll-reveal animations, counters, mobile navigation and `prefers-reduced-motion` support
@@ -95,7 +96,9 @@ Every website contact form submission goes through:
 
 ## Check contact details in the backend (step by step)
 
-The website footer has an **Admin Login** link that opens `/admin` (you can also open **http://localhost:8080/admin** directly).
+The website header and footer both have an **Admin Login** link that opens `/admin` (you can also open **http://localhost:8080/admin** directly).
+
+You can also use the **site search box in the header**: type `admin` and press **Enter** (or click the **Admin Login / Admin Dashboard** result) to open the admin login page. Other searches jump to sections such as Services, Portfolio or Contact. Search is also available inside the mobile menu on smaller screens.
 
 Below, the admin dashboard lists every enquiry newest-first (name, email, contact number, service, budget, message, time in IST) with search, refresh and CSV export.
 
