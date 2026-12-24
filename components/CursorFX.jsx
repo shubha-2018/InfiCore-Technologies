@@ -47,9 +47,9 @@ export default function CursorFX() {
     };
 
     const loop = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      ringX += (mouseX - ringX) * 0.55;
+      ringY += (mouseY - ringY) * 0.55;
+      ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
       rafId = requestAnimationFrame(loop);
     };
 
@@ -68,6 +68,9 @@ export default function CursorFX() {
       mouseX = e.clientX;
       mouseY = e.clientY;
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      // keep the trailing ring close to the pointer for a snappy feel
+      ringX += (mouseX - ringX) * 0.35;
+      ringY += (mouseY - ringY) * 0.35;
       show();
 
       const target = e.target instanceof Element ? e.target : null;
