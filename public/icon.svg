@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="InfiCore Technologies logo">
   <defs>
     <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1e3a8a"/>
-      <stop offset="0.42" stop-color="#0f766e"/>
-      <stop offset="1" stop-color="#0d9488"/>
+      <stop stop-color="#0f766e"/>
+      <stop offset="0.45" stop-color="#0d9488"/>
+      <stop offset="1" stop-color="#06b6d4"/>
     </linearGradient>
     <linearGradient id="hex" x1="16" y1="13" x2="48" y2="51" gradientUnits="userSpaceOnUse">
       <stop stop-color="#ffffff"/>
       <stop offset="0.55" stop-color="#f0fdfa"/>
-      <stop offset="1" stop-color="#ccfbf1"/>
+      <stop offset="1" stop-color="#a5f3fc"/>
     </linearGradient>
     <radialGradient id="coreGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop stop-color="#99f6e4" stop-opacity="0.85"/>
-      <stop offset="1" stop-color="#0d9488" stop-opacity="0"/>
+      <stop stop-color="#5eead4" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#06b6d4" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
       <stop stop-color="#ffffff" stop-opacity="0.4"/>
@@ -33,9 +33,9 @@
 
   <!-- node accents -->
   <circle cx="32" cy="12.5" r="2.6" fill="#ffffff"/>
-  <circle cx="48.6" cy="22.1" r="2.1" fill="#ccfbf1"/>
+  <circle cx="48.6" cy="22.1" r="2.1" fill="#a5f3fc"/>
   <circle cx="15.4" cy="22.1" r="2.1" fill="#99f6e4"/>
-  <circle cx="48.6" cy="41.3" r="1.8" fill="#ccfbf1"/>
-  <circle cx="15.4" cy="41.3" r="1.8" fill="#99f6e4"/>
-  <circle cx="32" cy="50.9" r="2.3" fill="#ccfbf1"/>
+  <circle cx="48.6" cy="41.3" r="1.8" fill="#7dd3fc"/>
+  <circle cx="15.4" cy="41.3" r="1.8" fill="#5eead4"/>
+  <circle cx="32" cy="50.9" r="2.3" fill="#a5f3fc"/>
 </svg>
