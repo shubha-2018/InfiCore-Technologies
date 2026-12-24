@@ -21,8 +21,8 @@ A full-stack company website for **InfiCore Technologies**, built with **Next.js
 - **Delivery process timeline** and **tabbed technology stack**
 - **Engagement models** — part-time, full-time, hourly hiring
 - **Portfolio loaded from PostgreSQL** with category filtering (All / Government / Web / Mobile / AR/VR & Games) and custom SVG cover images
-- **Contact enquiry form** → validated and saved to `contact_enquiries` via `POST /api/contact`
-- **Admin inbox** (`/admin`) → key-protected dashboard listing all contact enquiries, with search, refresh and CSV export via `GET /api/contact`
+- **Contact enquiry form** → name, email, **contact number**, service, budget and details validated and saved to `contact_enquiries` via `POST /api/contact`
+- **Admin dashboard** (`/admin`) → register with email + mobile, verify a 6-digit OTP, then login to a dashboard listing all contact enquiries (with contact number), search, refresh and CSV export
 - **Newsletter** → saved to `newsletter_subscribers` via `POST /api/newsletter`
 - **Projects API** → `GET /api/projects`
 - Testimonial slider, scroll-reveal animations, counters, mobile navigation and `prefers-reduced-motion` support
@@ -34,18 +34,25 @@ app/
   layout.js               Root layout & metadata
   page.js                 Server component — loads projects from PostgreSQL
   globals.css             Theme, layout, animations, responsive styles
-  api/contact/route.js    POST contact enquiry · GET enquiries (admin key required)
+  api/contact/route.js    POST contact enquiry · GET enquiries (admin session required)
   api/newsletter/route.js POST newsletter subscription
   api/projects/route.js   GET portfolio projects
-  admin/page.js           Admin inbox page (view contact enquiries)
+  api/admin/register      POST request OTP for admin registration
+  api/admin/login         POST request OTP for admin login
+  api/admin/verify        POST verify OTP, create session cookie
+  api/admin/me            GET current logged-in admin
+  api/admin/logout        POST end admin session
+  admin/page.js           Admin auth + dashboard page
 components/
   HomeClient.jsx          Interactive React UI & animations
-  AdminInbox.jsx          Admin inbox UI (unlock, search, CSV export)
+  AdminInbox.jsx          Admin auth + enquiries dashboard UI
 lib/
   db.js                   PostgreSQL connection (pg / PGlite fallback)
   projects.js             Project queries with fallback data
+  validation.js           Email / mobile normalisation & validation
+  admin-auth.js           OTP, hashing, sessions, cookies
 db/
-  schema.sql              Tables: projects, contact_enquiries, newsletter_subscribers
+  schema.sql              Tables: projects, contact_enquiries, newsletter_subscribers, admin_users, admin_otps, admin_sessions
   seed.sql                Portfolio project seed data
 scripts/
   db-setup.mjs            Creates tables & seeds projects
@@ -82,28 +89,33 @@ Then run `npm run db:setup` once to create tables and seed projects.
 
 Every website contact form submission goes through:
 
-1. **Form** (`components/HomeClient.jsx`) validates the fields and sends `POST /api/contact`.
-2. **API route** (`app/api/contact/route.js`, Node.js runtime) validates again and runs an `INSERT` into the **`contact_enquiries`** table (columns: `id`, `name`, `email`, `service`, `budget`, `message`, `created_at`).
+1. **Form** (`components/HomeClient.jsx`) sends `POST /api/contact` with name, email, contact number, service, budget and project details.
+2. **API route** (`app/api/contact/route.js`, Node.js runtime) validates again and runs an `INSERT` into the **`contact_enquiries`** table (columns: `id`, `name`, `email`, `phone`, `service`, `budget`, `message`, `created_at`).
 3. **Database** is PostgreSQL: either your external server when `DATABASE_URL` is set, or the embedded PGlite database stored in `.pglite/` during local development.
 
-### Check contact details in the backend (step by step)
+## Check contact details in the backend (step by step)
 
-1. Make sure `ADMIN_KEY` is set in `.env.local` (a value is already provided for local development) and restart the dev server after changing it.
-2. Open **http://localhost:8080/admin**.
-3. Enter the `ADMIN_KEY` value and click **Unlock inbox**.
-4. You will see every enquiry, newest first: name, email, service, budget, message, ID and the submission time (IST). Use the search box to filter, **Refresh** to reload, or **Export CSV** to download the list.
+The website footer has an **Admin Login** link that opens `/admin` (you can also open **http://localhost:8080/admin** directly).
 
-The page calls `GET /api/contact` with the header `x-admin-key: <ADMIN_KEY>`. Without a valid key the API returns `401`; if `ADMIN_KEY` is not configured it returns `503`.
+Below, the admin dashboard lists every enquiry newest-first (name, email, contact number, service, budget, message, time in IST) with search, refresh and CSV export.
+
+### Admin authentication
+
+- **Admin tables:** `admin_users` (name, email, mobile, timestamps), `admin_otps` (hashed OTPs with expiry + attempt counter) and `admin_sessions` (hashed session tokens). Passwords are not stored; login is OTP-based.
+- **Session:** after OTP verification the server sets an `HttpOnly`, `SameSite=Lax` cookie (`inficore_admin_session`, 7 days). `GET /api/contact` returns `401` without a valid session.
+- **OTP:** 6 digits, valid for 5 minutes, single use, max 5 wrong attempts, resent OTPs invalidate the previous one.
+- **Demo OTP:** for local development `OTP_DEMO_MODE=true` in `.env.local` makes the API return the OTP so `/admin` can display it on screen (with an **Autofill** button) and log it to the server console. For production, connect an SMS/email gateway to deliver the OTP, set `OTP_DEMO_MODE=false`, and use a long random `ADMIN_KEY`.
+- **Registration allowlist (recommended for production):** set `ADMIN_ALLOWED_EMAILS` and/or `ADMIN_ALLOWED_MOBILES` in the environment so only those contacts can register as admin. When both are empty, registration is open to anyone who verifies an OTP — fine for local demos, not for a public production site.
 
 With an external PostgreSQL server you can also query directly:
 
 ```sql
-SELECT id, name, email, service, budget, message, created_at
+SELECT id, name, email, phone, service, budget, message, created_at
 FROM contact_enquiries
 ORDER BY created_at DESC;
 ```
 
-> The local `.pglite/` folder is locked by the running dev server, so use the `/admin` page (or stop the server before opening `.pglite/` from another process) to read local data.
+> The local `.pglite/` folder is locked by the running dev server, so use the `/admin` dashboard (or stop the server before opening `.pglite/` from another process) to read local data.
 
 ## Production build
 

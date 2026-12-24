@@ -389,7 +389,7 @@ const TESTIMONIALS = [
 
 const TYPE_PHRASES = ["mobile & web", "startups & enterprises", "government & citizens", "AR/VR & games"];
 
-const EMPTY_FORM = { name: "", email: "", service: "", budget: "", message: "" };
+const EMPTY_FORM = { name: "", email: "", phone: "", service: "", budget: "", message: "" };
 
 export default function HomeClient({ projects }) {
   const [navOpen, setNavOpen] = useState(false);
@@ -789,6 +789,7 @@ export default function HomeClient({ projects }) {
         body: JSON.stringify({
           name: form.name,
           email: form.email,
+          phone: form.phone,
           service: form.service,
           budget: form.budget,
           message: form.message,
@@ -1468,6 +1469,20 @@ export default function HomeClient({ projects }) {
               </div>
               <div className="field-row">
                 <div className="field">
+                  <label htmlFor="phone">Contact number</label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    required
+                    value={form.phone}
+                    onChange={onFieldChange}
+                  />
+                </div>
+                <div className="field">
                   <label htmlFor="type">Service required</label>
                   <select id="type" name="service" required value={form.service} onChange={onFieldChange}>
                     <option value="">Select a service</option>
@@ -1480,18 +1495,18 @@ export default function HomeClient({ projects }) {
                     <option>Other</option>
                   </select>
                 </div>
-                <div className="field">
-                  <label htmlFor="budget">Estimated budget</label>
-                  <select id="budget" name="budget" value={form.budget} onChange={onFieldChange}>
-                    <option value="">Select a range (optional)</option>
-                    <option>Under ₹1 Lakh</option>
-                    <option>₹1 – ₹5 Lakh</option>
-                    <option>₹5 – ₹15 Lakh</option>
-                    <option>₹15 – ₹50 Lakh</option>
-                    <option>₹50 Lakh+</option>
-                    <option>Not sure yet</option>
-                  </select>
-                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="budget">Estimated budget</label>
+                <select id="budget" name="budget" value={form.budget} onChange={onFieldChange}>
+                  <option value="">Select a range (optional)</option>
+                  <option>Under ₹1 Lakh</option>
+                  <option>₹1 – ₹5 Lakh</option>
+                  <option>₹5 – ₹15 Lakh</option>
+                  <option>₹15 – ₹50 Lakh</option>
+                  <option>₹50 Lakh+</option>
+                  <option>Not sure yet</option>
+                </select>
               </div>
               <div className="field">
                 <label htmlFor="message">Project details</label>
@@ -1583,7 +1598,17 @@ export default function HomeClient({ projects }) {
         </div>
         <div className="container footer-bottom">
           <span>© {year} InfiCore Technologies. All rights reserved.</span>
-          <span>Built with care for the public good.</span>
+          <span className="footer-bottom-right">
+            <span>Built with care for the public good.</span>
+            <a href="/admin" className="footer-admin-link" aria-label="Admin login">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="12" cy="15.5" r="1.4" fill="currentColor" />
+              </svg>
+              Admin Login
+            </a>
+          </span>
         </div>
       </footer>
 
