@@ -2,16 +2,16 @@
 
   <defs>
     <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2a0b3d"/>
-      <stop offset="1" stop-color="#111a3d"/>
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#134e4a"/>
     </linearGradient>
     <linearGradient id="ac1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f472b6"/>
+      <stop offset="0" stop-color="#14b8a6"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity=".75"/>
     </linearGradient>
     <radialGradient id="gl1" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#f472b6" stop-opacity=".65"/>
-      <stop offset="1" stop-color="#f472b6" stop-opacity="0"/>
+      <stop offset="0" stop-color="#14b8a6" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#14b8a6" stop-opacity="0"/>
     </radialGradient>
     <pattern id="dots1" width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1.1" fill="#ffffff" opacity=".12"/>
@@ -23,39 +23,39 @@
 <circle cx="96" cy="456" r="190" fill="url(#gl1)" opacity=".7"/>
 
 <g transform="translate(90 66)">
-  <rect width="620" height="350" rx="16" fill="#0b1124" stroke="#ffffff" stroke-opacity=".16"/>
+  <rect width="620" height="350" rx="16" fill="#0f172a" stroke="#ffffff" stroke-opacity=".16"/>
   <rect width="620" height="34" rx="16" fill="#ffffff" fill-opacity=".06"/>
   <rect y="18" width="620" height="16" fill="#ffffff" fill-opacity=".06"/>
   <circle cx="22" cy="17" r="5" fill="#ff5f57"/><circle cx="40" cy="17" r="5" fill="#febc2e"/><circle cx="58" cy="17" r="5" fill="#28c840"/>
   <rect x="84" y="10" width="200" height="14" rx="7" fill="#ffffff" fill-opacity=".08"/>
-  <text x="598" y="21" text-anchor="end" font-family="Inter,Segoe UI,sans-serif" font-size="10" fill="#9aa5c0">Citizen Portal</text>
+  <text x="598" y="21" text-anchor="end" font-family="Inter,Segoe UI,sans-serif" font-size="10" fill="#94a3b8">Citizen Portal</text>
   
   <rect x="28" y="54" width="564" height="74" rx="12" fill="url(#ac1)" opacity=".92"/>
-  <rect x="46" y="72" width="210" height="12" rx="6" fill="#0b1124" opacity=".65"/>
-  <rect x="46" y="94" width="140" height="8" rx="4" fill="#0b1124" opacity=".4"/>
-  <rect x="470" y="76" width="102" height="28" rx="14" fill="#0b1124" opacity=".7"/>
+  <rect x="46" y="72" width="210" height="12" rx="6" fill="#0f172a" opacity=".65"/>
+  <rect x="46" y="94" width="140" height="8" rx="4" fill="#0f172a" opacity=".4"/>
+  <rect x="470" y="76" width="102" height="28" rx="14" fill="#0f172a" opacity=".7"/>
   
   <g transform="translate(28 146)">
     <rect width="126" height="88" rx="12" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".1"/>
-    <rect x="16" y="16" width="34" height="34" rx="9" fill="#f472b6" opacity=".85"/>
+    <rect x="16" y="16" width="34" height="34" rx="9" fill="#14b8a6" opacity=".85"/>
     <rect x="16" y="60" width="78" height="8" rx="4" fill="#ffffff" opacity=".28"/>
     <rect x="16" y="73" width="50" height="6" rx="3" fill="#ffffff" opacity=".15"/>
   </g>
   <g transform="translate(174 146)">
     <rect width="126" height="88" rx="12" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".1"/>
-    <rect x="16" y="16" width="34" height="34" rx="9" fill="#a78bfa" opacity=".85"/>
+    <rect x="16" y="16" width="34" height="34" rx="9" fill="#38bdf8" opacity=".85"/>
     <rect x="16" y="60" width="78" height="8" rx="4" fill="#ffffff" opacity=".28"/>
     <rect x="16" y="73" width="50" height="6" rx="3" fill="#ffffff" opacity=".15"/>
   </g>
   <g transform="translate(320 146)">
     <rect width="126" height="88" rx="12" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".1"/>
-    <rect x="16" y="16" width="34" height="34" rx="9" fill="#22d3ee" opacity=".85"/>
+    <rect x="16" y="16" width="34" height="34" rx="9" fill="#2dd4bf" opacity=".85"/>
     <rect x="16" y="60" width="78" height="8" rx="4" fill="#ffffff" opacity=".28"/>
     <rect x="16" y="73" width="50" height="6" rx="3" fill="#ffffff" opacity=".15"/>
   </g>
   <g transform="translate(466 146)">
     <rect width="126" height="88" rx="12" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".1"/>
-    <rect x="16" y="16" width="34" height="34" rx="9" fill="#34d399" opacity=".85"/>
+    <rect x="16" y="16" width="34" height="34" rx="9" fill="#10b981" opacity=".85"/>
     <rect x="16" y="60" width="78" height="8" rx="4" fill="#ffffff" opacity=".28"/>
     <rect x="16" y="73" width="50" height="6" rx="3" fill="#ffffff" opacity=".15"/>
   </g>
@@ -63,17 +63,17 @@
     <rect width="564" height="76" rx="12" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".08"/>
     
     <g transform="translate(18 14)">
-      <circle cx="6" cy="6" r="5" fill="#34d399"/>
+      <circle cx="6" cy="6" r="5" fill="#10b981"/>
       <rect x="20" y="2" width="190" height="7" rx="3.5" fill="#ffffff" opacity=".28"/>
       <rect x="430" y="2" width="86" height="7" rx="3.5" fill="#ffffff" opacity=".16"/>
     </g>
     <g transform="translate(18 34)">
-      <circle cx="6" cy="6" r="5" fill="#fbbf24"/>
+      <circle cx="6" cy="6" r="5" fill="#e2e8f0"/>
       <rect x="20" y="2" width="166" height="7" rx="3.5" fill="#ffffff" opacity=".28"/>
       <rect x="412" y="2" width="86" height="7" rx="3.5" fill="#ffffff" opacity=".16"/>
     </g>
     <g transform="translate(18 54)">
-      <circle cx="6" cy="6" r="5" fill="#22d3ee"/>
+      <circle cx="6" cy="6" r="5" fill="#2dd4bf"/>
       <rect x="20" y="2" width="142" height="7" rx="3.5" fill="#ffffff" opacity=".28"/>
       <rect x="394" y="2" width="86" height="7" rx="3.5" fill="#ffffff" opacity=".16"/>
     </g>

@@ -714,7 +714,7 @@ export default function HomeClient({ projects }) {
     let particles = [];
     let rafId = null;
     const pointer = { x: -9999, y: -9999 };
-    const COLORS = ["#4f46e5", "#6366f1", "#2563eb"];
+    const COLORS = ["#0d9488", "#0e7490", "#1e40af"];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -770,7 +770,7 @@ export default function HomeClient({ projects }) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = "#6366f1";
+            ctx.strokeStyle = "#0e7490";
             ctx.globalAlpha = (1 - dist / linkDist) * 0.28;
             ctx.lineWidth = 0.8;
             ctx.stroke();
