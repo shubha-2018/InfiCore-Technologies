@@ -62,6 +62,8 @@ function toCsv(rows) {
   return "\uFEFF" + lines.join("\r\n");
 }
 
+const EMPTY_NEW_USER = { name: "", email: "", mobile: "" };
+
 export default function AdminInbox() {
   /* ---------- Session / dashboard state ---------- */
   const [sessionState, setSessionState] = useState("checking"); // checking | guest | authed
@@ -70,8 +72,17 @@ export default function AdminInbox() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState("enquiries"); // enquiries | users
 
-  /* ---------- Developer login state ---------- */
+  /* ---------- Admin users (Users tab) state ---------- */
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [usersError, setUsersError] = useState("");
+  const [userNotice, setUserNotice] = useState("");
+  const [newUser, setNewUser] = useState(EMPTY_NEW_USER);
+  const [userBusy, setUserBusy] = useState(false);
+
+  /* ---------- Admin login state ---------- */
   const [step, setStep] = useState("form"); // form | otp
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -80,27 +91,55 @@ export default function AdminInbox() {
   const [pending, setPending] = useState(null); // { requestId, purpose, sentTo, devOtp }
   const [cooldown, setCooldown] = useState(0);
 
-  const loadEnquiries = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const handleUnauthorized = useCallback(() => {
+    setAdmin(null);
+    setData(null);
+    setUsers([]);
+    setSessionState("guest");
+    setTab("enquiries");
+    setAuthError("Your session has expired. Please login again.");
+  }, []);
+
+  const loadEnquiries = useCallback(
+    async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch("/api/contact", { cache: "no-store" });
+        const payload = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        if (!res.ok) throw new Error(payload.error || "Could not load enquiries.");
+        setData(payload);
+      } catch (err) {
+        setError(err.message || "Could not load enquiries.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [handleUnauthorized]
+  );
+
+  const loadUsers = useCallback(async () => {
+    setUsersLoading(true);
+    setUsersError("");
     try {
-      const res = await fetch("/api/contact", { cache: "no-store" });
+      const res = await fetch("/api/admin/users", { cache: "no-store" });
       const payload = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        setAdmin(null);
-        setData(null);
-        setSessionState("guest");
-        setAuthError("Your session has expired. Please login again.");
+        handleUnauthorized();
         return;
       }
-      if (!res.ok) throw new Error(payload.error || "Could not load enquiries.");
-      setData(payload);
+      if (!res.ok) throw new Error(payload.error || "Could not load admin users.");
+      setUsers(payload.users || []);
     } catch (err) {
-      setError(err.message || "Could not load enquiries.");
+      setUsersError(err.message || "Could not load admin users.");
     } finally {
-      setLoading(false);
+      setUsersLoading(false);
     }
-  }, []);
+  }, [handleUnauthorized]);
 
   // Check for an existing admin session on load.
   useEffect(() => {
@@ -114,6 +153,7 @@ export default function AdminInbox() {
           setAdmin(payload.admin);
           setSessionState("authed");
           loadEnquiries();
+          loadUsers();
         } else {
           setSessionState("guest");
         }
@@ -124,7 +164,7 @@ export default function AdminInbox() {
     return () => {
       alive = false;
     };
-  }, [loadEnquiries]);
+  }, [loadEnquiries, loadUsers]);
 
   // Resend cooldown ticker.
   useEffect(() => {
@@ -138,7 +178,7 @@ export default function AdminInbox() {
     setAuthError("");
 
     if (!identifier.trim()) {
-      setAuthError("Enter the developer email or mobile number.");
+      setAuthError("Enter the admin email or mobile number.");
       return;
     }
 
@@ -204,7 +244,9 @@ export default function AdminInbox() {
       setCooldown(0);
       setIdentifier("");
       setAuthError("");
+      setTab("enquiries");
       await loadEnquiries();
+      await loadUsers();
     } catch {
       setAuthError("Network error — please try again.");
     } finally {
@@ -220,6 +262,7 @@ export default function AdminInbox() {
     }
     setAdmin(null);
     setData(null);
+    setUsers([]);
     setSessionState("guest");
     setStep("form");
     setPending(null);
@@ -229,6 +272,55 @@ export default function AdminInbox() {
     setQuery("");
     setError("");
     setAuthError("");
+    setTab("enquiries");
+    setUsersError("");
+    setUserNotice("");
+    setNewUser(EMPTY_NEW_USER);
+    setUserBusy(false);
+  };
+
+  const handleAddUser = async (e) => {
+    e.preventDefault();
+    if (userBusy) return;
+    setUsersError("");
+    setUserNotice("");
+    if (!newUser.email.trim() || !newUser.mobile.trim()) {
+      setUsersError("Enter the new user's email and mobile number.");
+      return;
+    }
+    setUserBusy(true);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newUser),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      if (!res.ok) {
+        setUsersError(payload.error || "Could not add admin user.");
+        return;
+      }
+      setNewUser(EMPTY_NEW_USER);
+      setUserNotice(
+        payload.message || "Admin user added. They can now login with their email or mobile number."
+      );
+      await loadUsers();
+    } catch {
+      setUsersError("Network error — please try again.");
+    } finally {
+      setUserBusy(false);
+    }
+  };
+
+  const openUsersTab = () => {
+    setTab("users");
+    setUsersError("");
+    setUserNotice("");
+    loadUsers();
   };
 
   const enquiries = data?.enquiries || [];
@@ -274,7 +366,7 @@ export default function AdminInbox() {
           </span>
         </a>
         <div className="admin-topbar-actions">
-          <span className="admin-pill">Developer · Admin</span>
+          <span className="admin-pill">Admin Panel</span>
           {authed ? (
             <>
               <span className="admin-user" title={`${admin.email} · ${admin.mobile}`}>
@@ -303,12 +395,12 @@ export default function AdminInbox() {
         ) : !authed ? (
           <>
             <div className="admin-hero">
-              <span className="eyebrow">Developer access only</span>
-              <h1>Developer admin login</h1>
+              <span className="eyebrow">Admin access</span>
+              <h1>Admin login</h1>
               <p>
-                This area is restricted to the site developer. Login with the developer email or
-                mobile number configured on the server to receive a one-time password. Public
-                registration is disabled.
+                Login with your admin email or mobile number to receive a one-time password. New
+                admin accounts are added only by an existing admin from the dashboard Users tab —
+                public registration is disabled.
               </p>
             </div>
 
@@ -316,20 +408,20 @@ export default function AdminInbox() {
               {step === "form" ? (
                 <form className="admin-form" onSubmit={handleRequestSubmit} noValidate>
                   <div className="admin-field">
-                    <label htmlFor="admin-identifier">Developer email or mobile number</label>
+                    <label htmlFor="admin-identifier">Admin email or mobile number</label>
                     <input
                       id="admin-identifier"
                       type="text"
                       autoComplete="username"
-                      placeholder="Developer email or mobile number"
+                      placeholder="Admin email or mobile number"
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       disabled={authBusy}
                       required
                     />
                     <p className="admin-hint">
-                      Only the developer account configured on the server can login here. New admin
-                      accounts cannot be registered from the website.
+                      Use the email or mobile number of an admin account. Public registration is
+                      disabled.
                     </p>
                   </div>
 
@@ -361,8 +453,8 @@ export default function AdminInbox() {
                       <h2>Verify OTP</h2>
                       <p>
                         Enter the 6-digit OTP sent to{" "}
-                        <strong>{pending?.sentTo?.email || "developer email"}</strong> and{" "}
-                        <strong>{pending?.sentTo?.mobile || "developer mobile"}</strong>.
+                        <strong>{pending?.sentTo?.email || "admin email"}</strong> and{" "}
+                        <strong>{pending?.sentTo?.mobile || "admin mobile"}</strong>.
                       </p>
                     </div>
                   </div>
@@ -370,7 +462,7 @@ export default function AdminInbox() {
                   {pending?.devOtp ? (
                     <div className="admin-otp-demo">
                       <div>
-                        <span>Demo mode · Developer OTP</span>
+                        <span>Demo mode · OTP</span>
                         <strong>{pending.devOtp}</strong>
                       </div>
                       <button
@@ -447,125 +539,300 @@ export default function AdminInbox() {
         ) : (
           <>
             <div className="admin-hero">
-              <span className="eyebrow">Contact enquiries</span>
-              <h1>Admin Dashboard</h1>
+              <span className="eyebrow">
+                {tab === "users" ? "Admin users" : "Contact enquiries"}
+              </span>
+              <h1>{tab === "users" ? "Admin Users" : "Admin Dashboard"}</h1>
               <p>
-                Welcome{admin?.name ? `, ${admin.name}` : ""}. Every submission from the website
-                contact form is stored in the <code>contact_enquiries</code> table and shown below,
-                newest first.
+                {tab === "users" ? (
+                  <>
+                    Add a new admin user with their email and mobile number. They can then login at{" "}
+                    <code>/admin</code> using that email or mobile number with an OTP.
+                  </>
+                ) : (
+                  <>
+                    Welcome{admin?.name ? `, ${admin.name}` : ""}. Every submission from the website
+                    contact form is stored in the <code>contact_enquiries</code> table and shown
+                    below, newest first.
+                  </>
+                )}
               </p>
             </div>
 
-            <div className="admin-stats">
-              <div className="admin-stat">
-                <span>Total enquiries</span>
-                <strong>{data?.total ?? 0}</strong>
-              </div>
-              <div className="admin-stat">
-                <span>Showing</span>
-                <strong>
-                  {filtered.length}
-                  {query.trim() ? ` of ${enquiries.length}` : ""}
-                </strong>
-              </div>
-              <div className="admin-stat">
-                <span>Latest enquiry</span>
-                <strong className="admin-stat-date">
-                  {enquiries[0] ? formatDate(enquiries[0].created_at) : "No enquiries yet"}
-                </strong>
-              </div>
-              <div className="admin-stat">
-                <span>Database</span>
-                <strong className="admin-stat-date">{dbLabel}</strong>
-              </div>
+            <div className="admin-dash-tabs" role="tablist" aria-label="Admin sections">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "enquiries"}
+                className={`admin-dash-tab${tab === "enquiries" ? " active" : ""}`}
+                onClick={() => setTab("enquiries")}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Enquiries
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "users"}
+                className={`admin-dash-tab${tab === "users" ? " active" : ""}`}
+                onClick={openUsersTab}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  <path d="M16.5 8.5h4M18.5 6.5v4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                Users
+                {users.length ? <span className="admin-dash-count">{users.length}</span> : null}
+              </button>
             </div>
 
-            <div className="admin-toolbar">
-              <input
-                type="search"
-                className="admin-search"
-                placeholder="Search name, email, phone, service or message…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search enquiries"
-              />
-              <div className="admin-toolbar-actions">
-                <button
-                  type="button"
-                  className="admin-btn admin-btn-ghost"
-                  onClick={loadEnquiries}
-                  disabled={loading}
-                >
-                  {loading ? "Refreshing…" : "Refresh"}
-                </button>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn-primary"
-                  onClick={handleExport}
-                  disabled={!filtered.length}
-                >
-                  Export CSV
-                </button>
-              </div>
-            </div>
+            {tab === "enquiries" ? (
+              <>
+                <div className="admin-stats">
+                  <div className="admin-stat">
+                    <span>Total enquiries</span>
+                    <strong>{data?.total ?? 0}</strong>
+                  </div>
+                  <div className="admin-stat">
+                    <span>Showing</span>
+                    <strong>
+                      {filtered.length}
+                      {query.trim() ? ` of ${enquiries.length}` : ""}
+                    </strong>
+                  </div>
+                  <div className="admin-stat">
+                    <span>Latest enquiry</span>
+                    <strong className="admin-stat-date">
+                      {enquiries[0] ? formatDate(enquiries[0].created_at) : "No enquiries yet"}
+                    </strong>
+                  </div>
+                  <div className="admin-stat">
+                    <span>Database</span>
+                    <strong className="admin-stat-date">{dbLabel}</strong>
+                  </div>
+                </div>
 
-            {error ? (
-              <p className="admin-alert admin-alert-error" role="alert">
-                {error}
-              </p>
-            ) : null}
+                <div className="admin-toolbar">
+                  <input
+                    type="search"
+                    className="admin-search"
+                    placeholder="Search name, email, phone, service or message…"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    aria-label="Search enquiries"
+                  />
+                  <div className="admin-toolbar-actions">
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-ghost"
+                      onClick={loadEnquiries}
+                      disabled={loading}
+                    >
+                      {loading ? "Refreshing…" : "Refresh"}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-primary"
+                      onClick={handleExport}
+                      disabled={!filtered.length}
+                    >
+                      Export CSV
+                    </button>
+                  </div>
+                </div>
 
-            {loading && !enquiries.length ? (
-              <p className="admin-empty">Loading enquiries…</p>
-            ) : filtered.length === 0 ? (
-              <div className="admin-empty-card">
-                <strong>{enquiries.length ? "No matches" : "No enquiries yet"}</strong>
-                <p>
-                  {enquiries.length
-                    ? "Try a different search term."
-                    : "Submit the contact form on the website and refresh this page to see it here."}
-                </p>
-              </div>
-            ) : (
-              <div className="admin-list">
-                {filtered.map((row) => (
-                  <article key={row.id} className="enquiry-card">
-                    <div className="enquiry-head">
-                      <div className="enquiry-person">
-                        <span className="enquiry-avatar" aria-hidden="true">
-                          {initials(row.name)}
-                        </span>
-                        <div>
-                          <h2>{row.name}</h2>
-                          <div className="enquiry-contact">
-                            <a href={`mailto:${row.email}`}>{row.email}</a>
-                            {row.phone ? (
-                              <a href={`tel:${row.phone}`} className="enquiry-phone">
-                                {row.phone}
-                              </a>
-                            ) : (
-                              <span className="enquiry-phone missing">No contact number</span>
-                            )}
+                {error ? (
+                  <p className="admin-alert admin-alert-error" role="alert">
+                    {error}
+                  </p>
+                ) : null}
+
+                {loading && !enquiries.length ? (
+                  <p className="admin-empty">Loading enquiries…</p>
+                ) : filtered.length === 0 ? (
+                  <div className="admin-empty-card">
+                    <strong>{enquiries.length ? "No matches" : "No enquiries yet"}</strong>
+                    <p>
+                      {enquiries.length
+                        ? "Try a different search term."
+                        : "Submit the contact form on the website and refresh this page to see it here."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="admin-list">
+                    {filtered.map((row) => (
+                      <article key={row.id} className="enquiry-card">
+                        <div className="enquiry-head">
+                          <div className="enquiry-person">
+                            <span className="enquiry-avatar" aria-hidden="true">
+                              {initials(row.name)}
+                            </span>
+                            <div>
+                              <h2>{row.name}</h2>
+                              <div className="enquiry-contact">
+                                <a href={`mailto:${row.email}`}>{row.email}</a>
+                                {row.phone ? (
+                                  <a href={`tel:${row.phone}`} className="enquiry-phone">
+                                    {row.phone}
+                                  </a>
+                                ) : (
+                                  <span className="enquiry-phone missing">No contact number</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="enquiry-meta">
+                            <span className="enquiry-id">#{row.id}</span>
+                            <time dateTime={row.created_at}>{formatDate(row.created_at)}</time>
                           </div>
                         </div>
+                        <div className="enquiry-tags">
+                          <span className="enquiry-tag enquiry-tag-service">
+                            Service: <strong>{row.service}</strong>
+                          </span>
+                          <span className="enquiry-tag">
+                            Budget: <strong>{row.budget || "Not specified"}</strong>
+                          </span>
+                        </div>
+                        <p className="enquiry-message">{row.message}</p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="admin-users-card">
+                  <h2>Add new admin user</h2>
+                  <p className="admin-hint">
+                    Enter the new user&apos;s email and mobile number. They can login at{" "}
+                    <code>/admin</code> with either one using an OTP.
+                  </p>
+                  <form className="admin-form" onSubmit={handleAddUser} noValidate>
+                    <div className="admin-field">
+                      <label htmlFor="new-admin-name">Name (optional)</label>
+                      <input
+                        id="new-admin-name"
+                        type="text"
+                        placeholder="Admin name"
+                        value={newUser.name}
+                        onChange={(e) => setNewUser((u) => ({ ...u, name: e.target.value }))}
+                        disabled={userBusy}
+                        autoComplete="off"
+                      />
+                    </div>
+                    <div className="admin-field-row">
+                      <div className="admin-field">
+                        <label htmlFor="new-admin-email">Email</label>
+                        <input
+                          id="new-admin-email"
+                          type="email"
+                          placeholder="newadmin@example.com"
+                          value={newUser.email}
+                          onChange={(e) => setNewUser((u) => ({ ...u, email: e.target.value }))}
+                          disabled={userBusy}
+                          autoComplete="off"
+                          required
+                        />
                       </div>
-                      <div className="enquiry-meta">
-                        <span className="enquiry-id">#{row.id}</span>
-                        <time dateTime={row.created_at}>{formatDate(row.created_at)}</time>
+                      <div className="admin-field">
+                        <label htmlFor="new-admin-mobile">Mobile number</label>
+                        <input
+                          id="new-admin-mobile"
+                          type="tel"
+                          placeholder="+91 98765 43210"
+                          value={newUser.mobile}
+                          onChange={(e) => setNewUser((u) => ({ ...u, mobile: e.target.value }))}
+                          disabled={userBusy}
+                          autoComplete="off"
+                          required
+                        />
                       </div>
                     </div>
-                    <div className="enquiry-tags">
-                      <span className="enquiry-tag enquiry-tag-service">
-                        Service: <strong>{row.service}</strong>
-                      </span>
-                      <span className="enquiry-tag">
-                        Budget: <strong>{row.budget || "Not specified"}</strong>
-                      </span>
+
+                    {usersError ? (
+                      <p className="admin-alert admin-alert-error" role="alert">
+                        {usersError}
+                      </p>
+                    ) : null}
+                    {userNotice ? (
+                      <p className="admin-alert admin-alert-success" role="status">
+                        {userNotice}
+                      </p>
+                    ) : null}
+
+                    <div className="admin-users-actions">
+                      <button
+                        type="submit"
+                        className="admin-btn admin-btn-primary"
+                        disabled={userBusy}
+                      >
+                        {userBusy ? "Adding user…" : "Add admin user"}
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-ghost"
+                        onClick={loadUsers}
+                        disabled={usersLoading}
+                      >
+                        {usersLoading ? "Refreshing…" : "Refresh list"}
+                      </button>
                     </div>
-                    <p className="enquiry-message">{row.message}</p>
-                  </article>
-                ))}
-              </div>
+                  </form>
+                </div>
+
+                <h2 className="admin-section-title">
+                  Admin users <span>({users.length})</span>
+                </h2>
+
+                {usersLoading && !users.length ? (
+                  <p className="admin-empty">Loading admin users…</p>
+                ) : users.length === 0 ? (
+                  <div className="admin-empty-card">
+                    <strong>No admin users yet</strong>
+                    <p>Add the first admin user using the form above.</p>
+                  </div>
+                ) : (
+                  <div className="admin-list">
+                    {users.map((u) => (
+                      <article key={u.id} className="enquiry-card admin-user-card">
+                        <div className="enquiry-head">
+                          <div className="enquiry-person">
+                            <span className="enquiry-avatar" aria-hidden="true">
+                              {initials(u.name)}
+                            </span>
+                            <div>
+                              <h2>
+                                {u.name}
+                                {u.id === admin?.id ? (
+                                  <span className="admin-you-tag">You</span>
+                                ) : null}
+                              </h2>
+                              <div className="enquiry-contact">
+                                <a href={`mailto:${u.email}`}>{u.email}</a>
+                                <a href={`tel:${u.mobile}`} className="enquiry-phone">
+                                  {u.mobile}
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="enquiry-meta">
+                            <span className="enquiry-id">#{u.id}</span>
+                            <span>Added {formatDate(u.created_at)}</span>
+                            <span>
+                              Last login: {u.last_login_at ? formatDate(u.last_login_at) : "Never"}
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </>
         )}

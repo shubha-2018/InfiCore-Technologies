@@ -22,7 +22,7 @@ A full-stack company website for **InfiCore Technologies**, built with **Next.js
 - **Engagement models** — part-time, full-time, hourly hiring
 - **Portfolio loaded from PostgreSQL** with category filtering (All / Government / Web / Mobile / AR/VR & Games) and custom SVG cover images
 - **Contact enquiry form** → name, email, **contact number**, service, budget and details validated and saved to `contact_enquiries` via `POST /api/contact`
-- **Developer admin dashboard** (`/admin`) → passwordless developer login with email/mobile + 6-digit OTP. Lists all contact enquiries (with contact number), search, refresh and CSV export. **No public admin registration** — only the single developer account configured in env can login
+- **Admin dashboard** (`/admin`) → passwordless login with email/mobile + 6-digit OTP for admin accounts. **Enquiries tab** lists all contact enquiries (with contact number), search, refresh and CSV export. **Users tab** lets a logged-in admin add new admin users (email + mobile number, name optional) and view all admin accounts. **No public registration** — the developer account is seeded from env, and other admins can only be added from the Users tab
 - **Site search box** → in the header (and mobile menu), searches page sections/services/portfolio and jumps straight to them. Typing **admin** (or any query containing "admin") shows an **Admin Login / Admin Dashboard** result and pressing Enter (or clicking it) opens `/admin` (login page, or dashboard if already logged in). No Admin link is shown visibly on the website
 - **Newsletter** → saved to `newsletter_subscribers` via `POST /api/newsletter`
 - **Projects API** → `GET /api/projects`
@@ -38,14 +38,15 @@ app/
   api/contact/route.js    POST contact enquiry · GET enquiries (admin session required)
   api/newsletter/route.js POST newsletter subscription
   api/projects/route.js   GET portfolio projects
-  api/admin/login         POST request OTP for the developer admin login
+  api/admin/login         POST request OTP for admin login
   api/admin/verify        POST verify OTP, create session cookie
   api/admin/me            GET current logged-in admin
+  api/admin/users         GET list admin users · POST add admin user (session required)
   api/admin/logout        POST end admin session
-  admin/page.js           Developer login + dashboard page (hidden, direct URL only)
+  admin/page.js           Admin login + dashboard page (hidden, direct URL only)
 components/
   HomeClient.jsx          Interactive React UI & animations
-  AdminInbox.jsx          Admin auth + enquiries dashboard UI
+  AdminInbox.jsx          Admin auth + Enquiries/Users dashboard UI
 lib/
   db.js                   PostgreSQL connection (pg / PGlite fallback)
   projects.js             Project queries with fallback data
@@ -104,9 +105,10 @@ Below, the admin dashboard lists every enquiry newest-first (name, email, contac
 
 ### Developer admin authentication
 
-- **No public registration:** there is no register page or register API. The only admin account is the developer account configured with `ADMIN_EMAIL`, `ADMIN_MOBILE` (and optional `ADMIN_NAME`) in `.env.local` / environment variables. Update these to your real email and mobile before using `/admin`; changing them and restarting replaces the admin account (old admin sessions/OTPs are removed via cascade).
-- **Login:** enter the developer email or mobile number at `/admin` → a 6-digit OTP is issued → verify it to open the dashboard. Any other email/mobile is rejected.
-- **Admin tables:** `admin_users` (single developer account), `admin_otps` (hashed OTPs with expiry + attempt counter) and `admin_sessions` (hashed session tokens). Passwords are not stored; login is OTP-based.
+- **No public registration:** there is no register page or public register API. The main admin account is the developer account configured with `ADMIN_EMAIL`, `ADMIN_MOBILE` (and optional `ADMIN_NAME`) in `.env.local` / environment variables. Additional admin users are added **only by an already logged-in admin** from the **Users** tab in the dashboard (`POST /api/admin/users`, requires admin session). The env developer account is always ensured on login; added users are never deleted.
+- **Users tab:** enter a new user's **email** and **mobile number** (name optional) → **Add admin user**. The user appears in the admin users list and can immediately login at `/admin` using either their email or mobile number with an OTP. New admins can also add more users and view enquiries.
+- **Login:** enter an admin email or mobile number at `/admin` → a 6-digit OTP is issued → verify it to open the dashboard. Any email/mobile that is not an admin account is rejected.
+- **Admin tables:** `admin_users` (all admin accounts), `admin_otps` (hashed OTPs with expiry + attempt counter) and `admin_sessions` (hashed session tokens). Passwords are not stored; login is OTP-based.
 - **Session:** after OTP verification the server sets an `HttpOnly`, `SameSite=Lax` cookie (`inficore_admin_session`, 7 days). `GET /api/contact` returns `401` without a valid session.
 - **OTP:** 6 digits, valid for 5 minutes, single use, max 5 wrong attempts, resent OTPs invalidate the previous one.
 - **Demo OTP:** for local development `OTP_DEMO_MODE=true` in `.env.local` makes the API return the OTP so `/admin` can display it on screen (with an **Autofill** button); the OTP is also logged in the server console. For production, connect an SMS/email gateway to deliver the OTP to the developer, set `OTP_DEMO_MODE=false`, and use a long random `ADMIN_KEY`.

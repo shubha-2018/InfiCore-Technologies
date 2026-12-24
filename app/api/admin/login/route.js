@@ -34,7 +34,7 @@ export async function POST(request) {
     const rawIdentifier = String(body.identifier || "").trim();
     if (!rawIdentifier) {
       return NextResponse.json(
-        { error: "Enter the developer email or mobile number." },
+        { error: "Enter the admin email or mobile number." },
         { status: 400 }
       );
     }
@@ -53,8 +53,8 @@ export async function POST(request) {
       );
     }
 
-    // Only the single developer account from env (ADMIN_EMAIL / ADMIN_MOBILE) exists.
-    // There is no public admin registration.
+    // The developer account from env is always ensured; additional admins can
+    // be added from the dashboard Users tab.
     await ensureDeveloperAdmin();
     const db = await getDb();
     const { rows } = isEmail
@@ -70,7 +70,7 @@ export async function POST(request) {
     const user = rows[0];
     if (!user) {
       return NextResponse.json(
-        { error: "Invalid developer email or mobile number." },
+        { error: "Invalid email or mobile number." },
         { status: 401 }
       );
     }
@@ -89,7 +89,7 @@ export async function POST(request) {
       purpose: "login",
       sentTo: { email: maskEmail(user.email), mobile: maskMobile(user.mobile) },
       expiresInSeconds: OTP_TTL_SECONDS,
-      message: "We sent a 6-digit OTP to the developer email and mobile number.",
+      message: "We sent a 6-digit OTP to your email and mobile number.",
     };
     if (otpDemoMode()) payload.devOtp = otp;
 
