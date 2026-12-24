@@ -61,7 +61,7 @@ npm run db:setup
 npm run dev
 ```
 
-Open **http://localhost:3000**.
+Open **http://localhost:8080**.
 
 ### Database configuration
 

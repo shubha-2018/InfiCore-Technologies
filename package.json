@@ -4,9 +4,9 @@
   "private": true,
   "description": "InfiCore Technologies — Next.js + Node.js + PostgreSQL company website",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 8080",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "next start -p 8080",
     "db:setup": "node scripts/db-setup.mjs"
   },
   "dependencies": {
