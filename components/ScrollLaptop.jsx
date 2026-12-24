@@ -136,7 +136,7 @@ export default function ScrollLaptop({ mode = "section", className = "" }) {
       <div className="laptop-3d">
         <div className="laptop-lid">
           <div className="laptop-face laptop-face-back">
-            <img src="/icon.svg" alt="" width="38" height="38" />
+            <img src="/logo.png" alt="" width="38" height="38" />
             <span className="laptop-lid-wordmark">InfiCore</span>
           </div>
           <div className="laptop-face laptop-face-screen">

@@ -4,7 +4,7 @@ export const metadata = {
   title: "InfiCore Technologies — Web, Mobile App, Game & E-Governance Development",
   description:
     "InfiCore Technologies is a full-stack software company in India building web, mobile, Flutter, AR/VR, game and enterprise solutions for government departments, startups and growing brands.",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/logo.png", apple: "/logo.png" },
 };
 
 export const viewport = {

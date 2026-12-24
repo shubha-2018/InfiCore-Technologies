@@ -1,4 +1,4 @@
-<img src="public/icon.svg" width="64" height="64" alt="InfiCore Technologies logo">
+<img src="public/logo.png" width="64" height="64" alt="InfiCore Technologies logo">
 
 # InfiCore Technologies — Full-Stack Website
 
@@ -58,7 +58,7 @@ db/
 scripts/
   db-setup.mjs            Creates tables & seeds projects
 public/
-  icon.svg, portfolio/*.svg
+  logo.png, portfolio/*.svg
 ```
 
 ## Run locally

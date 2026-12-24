@@ -1013,7 +1013,7 @@ export default function HomeClient({ projects }) {
       <header className={`site-header${scrolled ? " scrolled" : ""}`} id="header">
         <div className="container nav-wrap">
           <a href="#home" className="brand" aria-label="InfiCore Technologies home">
-            <img src="/icon.svg" alt="" width="40" height="40" />
+            <img src="/logo.png" alt="" width="40" height="40" />
             <span className="brand-text">
               InfiCore<small>Technologies</small>
             </span>
@@ -1766,7 +1766,7 @@ export default function HomeClient({ projects }) {
         <div className="container footer-grid">
           <div className="footer-brand">
             <a href="#home" className="brand">
-              <img src="/icon.svg" alt="" width="36" height="36" />
+              <img src="/logo.png" alt="" width="36" height="36" />
               <span className="brand-text">
                 InfiCore<small>Technologies</small>
               </span>
